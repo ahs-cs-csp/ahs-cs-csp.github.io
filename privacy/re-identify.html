@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Re-Identify</title>
+<style>
+:root{
+  --bg:#eef0f3; --panel:#fff; --ink:#18212b; --ink-soft:#5b6674; --rule:#d5dae1; --accent:#2f6fde;
+  --warn:#8a5a00; --warn-bg:#fdf3e2; --bad:#a3282f; --bad-bg:#fdecec; --good:#1f6b43; --good-bg:#e8f5ee;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12171d; --panel:#1b232c; --ink:#e9edf2; --ink-soft:#9aa5b3; --rule:#2f3a47; --accent:#6ea0ff;
+  --warn:#f0c173; --warn-bg:#352a14; --bad:#ff9a9a; --bad-bg:#3a1f21; --good:#8fdcb0; --good-bg:#15301f;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;padding:40px 16px 56px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-size:1.6rem;margin:0}
+.sub{color:var(--ink-soft);margin:6px 0 0}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin:0 0 12px;font-family:var(--mono)}
+h3{font-size:1rem;margin:0 0 6px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px}
+.note{font-size:.88rem;color:var(--ink-soft)}
+a{color:var(--accent)}
+p{margin:0 0 10px}
+p:last-child{margin-bottom:0}
+button{font:inherit;font-size:.92rem;padding:8px 14px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input[type=text]{font:inherit;padding:8px 10px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink);min-width:230px}
+select{font:inherit;font-size:.92rem;padding:7px 9px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--rule)}
+th{font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.scroll{max-height:300px;overflow:auto;border:1px solid var(--rule);border-radius:7px;background:var(--bg)}
+tr.hit td{background:var(--warn-bg);font-weight:600}
+.card{background:var(--bg);border:1px solid var(--rule);border-left:4px solid var(--warn);
+  border-radius:7px;padding:13px 15px;font-family:var(--mono);font-size:.88rem}
+.big{font-size:2.1rem;font-weight:700;font-family:var(--mono);line-height:1.1}
+.cnt{display:flex;align-items:baseline;gap:10px;margin:14px 0 4px}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:4px 11px;font-size:.85rem}
+.chip.win{background:var(--bad-bg);border-color:var(--bad);color:var(--ink);font-weight:600}
+.out{margin-top:12px;border-radius:7px;padding:12px 14px;font-size:.92rem}
+.out.ok{background:var(--good-bg);border:1px solid var(--good)}
+.out.no{background:var(--bad-bg);border:1px solid var(--bad)}
+.out.info{background:var(--warn-bg);border:1px solid var(--warn)}
+.grid{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:.78rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.write{background:var(--warn-bg);border:1px solid var(--warn);border-radius:7px;padding:12px 14px;font-size:.9rem;margin-top:12px}
+.write strong{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.exam{background:var(--bg);border:1px dashed var(--rule);border-radius:7px;padding:13px 15px;font-size:.9rem}
+footer{font-size:.82rem;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Re-Identify</h1>
+    <p class="sub">Unit 1, Lab 4 &middot; Privacy, Part 1. Work in pairs. Keep your pair doc open beside this page &mdash; you will be asked to write in it three times as you go.</p>
+  </header>
+
+  <section class="panel">
+    <h2>What the county released</h2>
+    <p>Alameda County Health publishes a file of clinic visits so that researchers can work out which neighborhoods need which services. Before publishing it, the county <strong>removed every name, every street address, every phone number and every patient ID number</strong>.</p>
+    <p>Here is what was left. Sixty visits.</p>
+    <div class="scroll" style="margin-top:12px"><table id="reltab"><thead><tr><th>ZIP</th><th>Born</th><th>Sex</th><th>Reason for visit</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" style="margin-top:10px">Scroll it. Exactly one person in this file came in for <strong>mental health counseling</strong>. Everything else is a sprained ankle or a flu shot.</p>
+    <div class="btns">
+      <button type="button" id="q1yes">This file is anonymous</button>
+      <button type="button" id="q1no">This file is not anonymous</button>
+    </div>
+    <div class="out info" id="q1out" hidden>Hold on to your answer. Do not change it yet. We are going to find out which of you was right, and it will take about four minutes.</div>
+  </section>
+
+  <section class="panel">
+    <h2>The other file</h2>
+    <p>Every county in California sells its <strong>voter registration list</strong>. Anyone can buy it. It is public on purpose, so that campaigns and researchers can check who is registered.</p>
+    <p>It contains name, ZIP code, month and year of birth, and sex. <strong>It contains nothing medical at all.</strong> There is no reason for visit, no diagnosis, no clinic, nothing. By itself it tells you only who lives where.</p>
+    <div class="scroll" style="margin-top:12px"><table id="rolltab"><thead><tr><th>Name</th><th>ZIP</th><th>Born</th><th>Sex</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" style="margin-top:10px">240 registered voters. Neither file has a secret in it. One has no names; the other has no medical information.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Put them side by side</h2>
+    <p>This is the one row from the health file we care about:</p>
+    <div class="card" id="targetcard"></div>
+    <p style="margin-top:14px">Now switch on the things the health file told you about that person, one at a time, and watch how many registered voters still match.</p>
+    <div class="btns" id="toggles">
+      <button type="button" data-f="zip">ZIP code</button>
+      <button type="button" data-f="year">Birth year</button>
+      <button type="button" data-f="month">Birth month</button>
+      <button type="button" data-f="sex">Sex</button>
+    </div>
+    <div class="cnt"><span class="big" id="num">240</span><span class="note" id="numlabel">registered voters still match</span></div>
+    <div class="names" id="namelist"></div>
+    <div class="out info" id="matchout" hidden></div>
+
+    <div class="write"><strong>Write this down</strong><br>At the moment the count hits 1, list the four pieces of information it took. Next to each one, write whether you would have called that piece of information private.</div>
+  </section>
+
+  <section class="panel">
+    <h2>Name them</h2>
+    <p>You now know something about this person that they told a doctor in confidence. Type their name.</p>
+    <div class="btns">
+      <input type="text" id="guess" placeholder="First Last" autocomplete="off">
+      <button type="button" id="check">Check</button>
+    </div>
+    <div class="out" id="guessout" hidden></div>
+  </section>
+
+  <section class="panel">
+    <h2>Was any one of those fields private?</h2>
+    <p>Here is how many of the 240 voters match that person on each single field, on its own:</p>
+    <table id="solo"><thead><tr><th>If all you know is&hellip;</th><th>People who match</th></tr></thead><tbody></tbody></table>
+    <p style="margin-top:12px">Not one of those four fields identifies anybody. Your ZIP code is on your mail. Your birth month is on a cake. Your birth year is on every form you have ever filled in. Your sex is on your ID.</p>
+    <p>And it is worse than it looks. <strong>Any three of the four</strong> still leaves at least two people:</p>
+    <table id="triples"><thead><tr><th>Everything except&hellip;</th><th>People who match</th></tr></thead><tbody></tbody></table>
+    <p style="margin-top:12px">It takes all four. That is the whole idea: <strong>no one field was sensitive, and the combination was.</strong> Nobody leaked the medical record. The county released two harmless files and the sensitive fact fell out of the overlap.</p>
+    <div class="write"><strong>Write this down</strong><br>In one sentence, explain to someone who has not done this activity how a fact can be exposed when no single file contains it.</div>
+  </section>
+
+  <section class="panel">
+    <h2>Now fix it</h2>
+    <p>You are the county. You still have to publish something &mdash; the researchers studying clinic demand need this data. Your job is to make the file <em>less precise</em> until nobody in it can be pinpointed.</p>
+    <div class="grid" style="margin-top:14px">
+      <div class="fld"><label for="zsel">ZIP code</label>
+        <select id="zsel"><option value="full">Full 5 digits (94707)</option><option value="three">First 3 digits (947**)</option></select></div>
+      <div class="fld"><label for="bsel">Date of birth</label>
+        <select id="bsel"><option value="exact">Month and year</option><option value="year">Year only</option><option value="band">5-year band</option></select></div>
+      <div class="fld"><label for="ssel">Sex</label>
+        <select id="ssel"><option value="yes">Include it</option><option value="no">Leave it out</option></select></div>
+    </div>
+    <div class="out" id="fixout"></div>
+    <p class="note" style="margin-top:12px">Every setting that protects people also destroys something a researcher wanted. A 5-year birth band hides you, and it also means nobody can study teenagers separately from forty-year-olds. There is no setting that is free.</p>
+    <div class="write"><strong>Write this down</strong><br>Record the setting you chose. Then name one real question a health researcher could have answered with the original file but cannot answer with yours.</div>
+  </section>
+
+  <section class="panel">
+    <h2>This actually happened</h2>
+    <p>In 1997 Massachusetts released hospital records for every state employee, with names and addresses removed, so that researchers could study them. The governor, <strong>William Weld</strong>, went on television to reassure people that patient privacy was protected.</p>
+    <p>A graduate student named <strong>Latanya Sweeney</strong> bought the Cambridge voter roll for twenty dollars. Weld lived in Cambridge. She matched on ZIP code, birth date and sex, found exactly one person, and mailed the governor his own medical records.</p>
+    <p>Sweeney then estimated that <strong>87% of Americans</strong> could be uniquely identified from just ZIP code, full date of birth and sex. A later study by Philippe Golle using 2000 census data put the figure closer to <strong>63%</strong>. Both numbers are worth knowing, and you should quote the one you can defend &mdash; but the argument was never about whether it is 63 or 87. It is that the answer is not zero, and the people publishing the data believed it was.</p>
+    <p class="note">Sweeney is now a professor at Harvard and was Chief Technologist at the Federal Trade Commission. This single demonstration is a large part of why health data in the United States is released the way it is today.</p>
+  </section>
+
+  <section class="panel">
+    <h2>On the AP exam</h2>
+    <div class="exam">
+      <p>The College Board calls this <strong>aggregation</strong>, and it is in the framework twice:</p>
+      <p style="margin:8px 0"><strong>IOC-2.A.7</strong> &mdash; "Disparate personal data, such as geolocation, cookies, and browsing history, can be aggregated to create knowledge about an individual."</p>
+      <p style="margin:8px 0"><strong>IOC-2.A.15</strong> &mdash; "Combining information posted on social media and other sources can be used to deduce private information about you."</p>
+      <p>Exam questions about privacy almost never ask you to define a word. They describe a system, say what data it stores, and ask which risk follows. The trap is that the wrong answers are real security terms &mdash; phishing, malware, stolen encryption keys &mdash; that have nothing to do with the data in the question. Watch for the answer that is about <em>the data this system actually keeps</em>.</p>
+    </div>
+  </section>
+
+  <footer>Part 1 of the privacy unit &middot; <a href="which-risk.html">Next: Which Risk Actually Follows? &rarr;</a> &middot; <a href="../index.html">All pages</a></footer>
+
+</div>
+<script>
+const DATA = {"roll":[{"name":"Jonas Zelaya","zip":"94707","year":1987,"month":9,"sex":"M"},{"name":"Zuri Mbeki","zip":"94703","year":1994,"month":4,"sex":"F"},{"name":"Farah Boudreaux","zip":"94704","year":1989,"month":2,"sex":"F"},{"name":"Dmitri Lamontagne","zip":"94703","year":1989,"month":11,"sex":"M"},{"name":"Mira Mbeki","zip":"94704","year":1989,"month":1,"sex":"F"},{"name":"Tamar Ashworth","zip":"94703","year":1987,"month":10,"sex":"F"},{"name":"Lorenzo Thibodeaux","zip":"94703","year":1995,"month":10,"sex":"M"},{"name":"Zuri Grigoryan","zip":"94704","year":1987,"month":10,"sex":"F"},{"name":"Paloma Nakamura","zip":"94704","year":1994,"month":7,"sex":"F"},{"name":"Finn Mbeki","zip":"94710","year":1991,"month":5,"sex":"M"},{"name":"Lucia Villanueva","zip":"94707","year":1987,"month":10,"sex":"F"},{"name":"Julius Fontaine","zip":"94710","year":1997,"month":8,"sex":"M"},{"name":"Oscar Esposito","zip":"94703","year":1992,"month":3,"sex":"M"},{"name":"Jonas Fontaine","zip":"94704","year":1996,"month":2,"sex":"M"},{"name":"Xavier Villanueva","zip":"94704","year":1993,"month":10,"sex":"M"},{"name":"Elias Fairbanks","zip":"94710","year":1993,"month":12,"sex":"M"},{"name":"Daniela Yamashita","zip":"94707","year":1996,"month":10,"sex":"F"},{"name":"Tobias Wyndham","zip":"94704","year":1996,"month":6,"sex":"M"},{"name":"Fiona Whitlock","zip":"94703","year":1987,"month":8,"sex":"F"},{"name":"Nadia Sandoval","zip":"94703","year":1989,"month":7,"sex":"F"},{"name":"Hugo Fairbanks","zip":"94703","year":1992,"month":9,"sex":"M"},{"name":"Ivan Boudreaux","zip":"94710","year":1990,"month":12,"sex":"M"},{"name":"Yusuf Thibodeaux","zip":"94710","year":1989,"month":3,"sex":"M"},{"name":"Lucia Jessup","zip":"94703","year":1989,"month":1,"sex":"F"},{"name":"Nathan Lindqvist","zip":"94703","year":1986,"month":3,"sex":"M"},{"name":"Kenji Xiong","zip":"94707","year":1991,"month":3,"sex":"M"},{"name":"Fiona Thibodeaux","zip":"94707","year":1992,"month":7,"sex":"F"},{"name":"Bennett Grigoryan","zip":"94704","year":1992,"month":1,"sex":"M"},{"name":"Elena Nakamura","zip":"94704","year":1987,"month":6,"sex":"F"},{"name":"Grace Abara","zip":"94704","year":1994,"month":2,"sex":"F"},{"name":"Pierce Bellweather","zip":"94703","year":1989,"month":10,"sex":"M"},{"name":"Jonas Pavlenko","zip":"94703","year":1991,"month":10,"sex":"M"},{"name":"Gideon Halvorsen","zip":"94703","year":1993,"month":8,"sex":"M"},{"name":"Gideon Tolliver","zip":"94703","year":1987,"month":12,"sex":"M"},{"name":"Rafael Ellingson","zip":"94710","year":1988,"month":9,"sex":"M"},{"name":"Nadia Hollingsworth","zip":"94704","year":1997,"month":9,"sex":"F"},{"name":"Josefina Tolliver","zip":"94710","year":1987,"month":12,"sex":"F"},{"name":"Julius Xiong","zip":"94710","year":1991,"month":4,"sex":"M"},{"name":"Omar Okafor","zip":"94707","year":1989,"month":4,"sex":"M"},{"name":"Omar Marchetti","zip":"94704","year":1991,"month":12,"sex":"M"},{"name":"Beatriz Rasmussen","zip":"94704","year":1989,"month":12,"sex":"F"},{"name":"Emeka Yamashita","zip":"94710","year":1991,"month":2,"sex":"M"},{"name":"Grace Oyelaran","zip":"94704","year":1991,"month":4,"sex":"F"},{"name":"Pierce Okafor","zip":"94710","year":1993,"month":11,"sex":"M"},{"name":"Felix Stavros","zip":"94703","year":1992,"month":12,"sex":"M"},{"name":"Greta Lindqvist","zip":"94704","year":1996,"month":6,"sex":"F"},{"name":"Bridget Devereaux","zip":"94704","year":1987,"month":12,"sex":"F"},{"name":"Kira Ibarra","zip":"94703","year":1995,"month":8,"sex":"F"},{"name":"Paloma Novotny","zip":"94710","year":1996,"month":6,"sex":"F"},{"name":"Leona Kirkpatrick","zip":"94703","year":1986,"month":12,"sex":"F"},{"name":"Josefina Zabala","zip":"94710","year":1992,"month":4,"sex":"F"},{"name":"Beatriz Quigley","zip":"94703","year":1994,"month":4,"sex":"F"},{"name":"Rafael Isakov","zip":"94704","year":1988,"month":1,"sex":"M"},{"name":"Finn Stavros","zip":"94707","year":1994,"month":7,"sex":"M"},{"name":"Kalani Jessup","zip":"94704","year":1986,"month":8,"sex":"F"},{"name":"Odette Abara","zip":"94707","year":1988,"month":3,"sex":"F"},{"name":"Greta Okafor","zip":"94707","year":1994,"month":1,"sex":"F"},{"name":"Julius Hollingsworth","zip":"94704","year":1987,"month":9,"sex":"M"},{"name":"Priya Marchetti","zip":"94703","year":1987,"month":9,"sex":"F"},{"name":"Lorenzo Bellweather","zip":"94707","year":1987,"month":8,"sex":"M"},{"name":"Pierce Guerrero","zip":"94707","year":1989,"month":12,"sex":"M"},{"name":"Emeka Guerrero","zip":"94704","year":1993,"month":9,"sex":"M"},{"name":"Josefina Quigley","zip":"94710","year":1989,"month":8,"sex":"F"},{"name":"Coral Halvorsen","zip":"94704","year":1991,"month":2,"sex":"F"},{"name":"Delia Esposito","zip":"94703","year":1990,"month":2,"sex":"F"},{"name":"Zuri Jessup","zip":"94703","year":1988,"month":8,"sex":"F"},{"name":"Grace Zelaya","zip":"94710","year":1988,"month":11,"sex":"F"},{"name":"Kira Wyndham","zip":"94704","year":1994,"month":7,"sex":"F"},{"name":"Caleb Marchetti","zip":"94704","year":1987,"month":12,"sex":"M"},{"name":"Bruno Vasquez","zip":"94704","year":1993,"month":12,"sex":"M"},{"name":"Adele Vasquez","zip":"94704","year":1990,"month":9,"sex":"F"},{"name":"Hana Oyelaran","zip":"94710","year":1987,"month":2,"sex":"F"},{"name":"Soren Castellanos","zip":"94710","year":1988,"month":5,"sex":"M"},{"name":"Delia Thibodeaux","zip":"94707","year":1990,"month":7,"sex":"F"},{"name":"Kalani Guerrero","zip":"94704","year":1997,"month":6,"sex":"F"},{"name":"Selma Dunphy","zip":"94707","year":1988,"month":7,"sex":"F"},{"name":"Selma Bellweather","zip":"94707","year":1990,"month":2,"sex":"F"},{"name":"Elena Quigley","zip":"94710","year":1993,"month":1,"sex":"F"},{"name":"Lorenzo Ashworth","zip":"94710","year":1990,"month":10,"sex":"M"},{"name":"Camille Hollingsworth","zip":"94707","year":1987,"month":3,"sex":"F"},{"name":"Dmitri Lindqvist","zip":"94703","year":1990,"month":11,"sex":"M"},{"name":"Julius Nakamura","zip":"94703","year":1994,"month":11,"sex":"M"},{"name":"Selma Whitlock","zip":"94707","year":1990,"month":1,"sex":"F"},{"name":"Beatriz Yamashita","zip":"94704","year":1989,"month":9,"sex":"F"},{"name":"Pablo Calderon","zip":"94703","year":1996,"month":7,"sex":"M"},{"name":"Kenji Zelaya","zip":"94710","year":1990,"month":12,"sex":"M"},{"name":"Opal Vasquez","zip":"94703","year":1997,"month":12,"sex":"F"},{"name":"Bridget Whitlock","zip":"94710","year":1988,"month":1,"sex":"F"},{"name":"Rosa Boudreaux","zip":"94703","year":1987,"month":11,"sex":"F"},{"name":"Isaac Stavros","zip":"94710","year":1995,"month":4,"sex":"M"},{"name":"Cyrus Devereaux","zip":"94703","year":1990,"month":8,"sex":"M"},{"name":"Rosa Xiong","zip":"94710","year":1994,"month":6,"sex":"F"},{"name":"Camille Tolliver","zip":"94703","year":1988,"month":1,"sex":"F"},{"name":"Arlo Fairbanks","zip":"94704","year":1994,"month":11,"sex":"M"},{"name":"Priya Guerrero","zip":"94707","year":1987,"month":5,"sex":"F"},{"name":"Jolene Zelaya","zip":"94707","year":1992,"month":1,"sex":"F"},{"name":"Victor Pavlenko","zip":"94703","year":1995,"month":9,"sex":"M"},{"name":"Odette Yarborough","zip":"94707","year":1997,"month":8,"sex":"F"},{"name":"Tamar Yamashita","zip":"94707","year":1988,"month":1,"sex":"F"},{"name":"Isaac Ibarra","zip":"94710","year":1994,"month":10,"sex":"M"},{"name":"Noor Wyndham","zip":"94707","year":1997,"month":11,"sex":"F"},{"name":"Farah Bellweather","zip":"94703","year":1996,"month":6,"sex":"F"},{"name":"Adele Calderon","zip":"94704","year":1996,"month":1,"sex":"F"},{"name":"Halle Quigley","zip":"94703","year":1987,"month":12,"sex":"F"},{"name":"Josefina Esposito","zip":"94707","year":1993,"month":5,"sex":"F"},{"name":"Rosa Pennington","zip":"94707","year":1989,"month":4,"sex":"F"},{"name":"Hugo Yarborough","zip":"94703","year":1996,"month":5,"sex":"M"},{"name":"Paloma Pavlenko","zip":"94707","year":1987,"month":10,"sex":"F"},{"name":"Ximena Quigley","zip":"94707","year":1997,"month":5,"sex":"F"},{"name":"Alma Ellingson","zip":"94703","year":1990,"month":11,"sex":"F"},{"name":"Nadia Thibodeaux","zip":"94704","year":1997,"month":9,"sex":"F"},{"name":"Finn Devereaux","zip":"94704","year":1987,"month":9,"sex":"M"},{"name":"Vera Fairbanks","zip":"94710","year":1986,"month":5,"sex":"F"},{"name":"Elias Guerrero","zip":"94710","year":1993,"month":5,"sex":"M"},{"name":"Nils Nakamura","zip":"94703","year":1987,"month":3,"sex":"M"},{"name":"Zane Ibarra","zip":"94707","year":1996,"month":9,"sex":"M"},{"name":"Hector Wyndham","zip":"94704","year":1993,"month":8,"sex":"M"},{"name":"Bruno Kowalczyk","zip":"94703","year":1993,"month":11,"sex":"M"},{"name":"Bennett Tolliver","zip":"94707","year":1992,"month":6,"sex":"M"},{"name":"Wendell Halvorsen","zip":"94710","year":1986,"month":6,"sex":"M"},{"name":"Bennett Halvorsen","zip":"94710","year":1989,"month":12,"sex":"M"},{"name":"Tamar Quigley","zip":"94704","year":1992,"month":7,"sex":"F"},{"name":"Zuri Boudreaux","zip":"94707","year":1986,"month":5,"sex":"F"},{"name":"Daniela Stavros","zip":"94703","year":1988,"month":4,"sex":"F"},{"name":"Dorian Guerrero","zip":"94704","year":1991,"month":7,"sex":"M"},{"name":"Bridget Kirkpatrick","zip":"94704","year":1997,"month":2,"sex":"F"},{"name":"Coral Calderon","zip":"94707","year":1988,"month":11,"sex":"F"},{"name":"Hugo Dunphy","zip":"94710","year":1994,"month":3,"sex":"M"},{"name":"Greta Ashworth","zip":"94704","year":1990,"month":5,"sex":"F"},{"name":"Bennett Reyes","zip":"94703","year":1993,"month":9,"sex":"M"},{"name":"Hector Kowalczyk","zip":"94707","year":1987,"month":4,"sex":"M"},{"name":"Lorenzo Oyelaran","zip":"94704","year":1991,"month":8,"sex":"M"},{"name":"Ivan Kirkpatrick","zip":"94703","year":1987,"month":3,"sex":"M"},{"name":"Lorenzo Fairbanks","zip":"94704","year":1991,"month":5,"sex":"M"},{"name":"Beatriz Zabala","zip":"94710","year":1992,"month":7,"sex":"F"},{"name":"Adele Rasmussen","zip":"94704","year":1986,"month":8,"sex":"F"},{"name":"Milo Xiong","zip":"94703","year":1994,"month":9,"sex":"M"},{"name":"Farah Rasmussen","zip":"94710","year":1992,"month":7,"sex":"F"},{"name":"Dorian Tolliver","zip":"94710","year":1986,"month":3,"sex":"M"},{"name":"Delia Wyndham","zip":"94707","year":1993,"month":10,"sex":"F"},{"name":"Abel Esposito","zip":"94704","year":1994,"month":8,"sex":"M"},{"name":"Pablo Grigoryan","zip":"94703","year":1988,"month":9,"sex":"M"},{"name":"Fiona Fairbanks","zip":"94704","year":1986,"month":1,"sex":"F"},{"name":"Opal Lamontagne","zip":"94710","year":1996,"month":12,"sex":"F"},{"name":"Ivan Pavlenko","zip":"94703","year":1996,"month":7,"sex":"M"},{"name":"Grace Esposito","zip":"94704","year":1995,"month":4,"sex":"F"},{"name":"Rafael Oyelaran","zip":"94707","year":1986,"month":1,"sex":"M"},{"name":"Finn Rasmussen","zip":"94710","year":1996,"month":4,"sex":"M"},{"name":"Julius Pennington","zip":"94704","year":1986,"month":7,"sex":"M"},{"name":"Dmitri Bellweather","zip":"94703","year":1996,"month":11,"sex":"M"},{"name":"Felix Quigley","zip":"94703","year":1992,"month":6,"sex":"M"},{"name":"Halle Castellanos","zip":"94707","year":1997,"month":7,"sex":"F"},{"name":"Bennett Marchetti","zip":"94703","year":1990,"month":12,"sex":"M"},{"name":"Nadia Fontaine","zip":"94710","year":1990,"month":4,"sex":"F"},{"name":"Fiona Oyelaran","zip":"94703","year":1990,"month":2,"sex":"F"},{"name":"Pierce Lindqvist","zip":"94710","year":1993,"month":7,"sex":"M"},{"name":"Odette Jessup","zip":"94710","year":1986,"month":4,"sex":"F"},{"name":"Dmitri Wyndham","zip":"94703","year":1992,"month":8,"sex":"M"},{"name":"Hector Fairbanks","zip":"94710","year":1991,"month":4,"sex":"M"},{"name":"Cyrus Tolliver","zip":"94707","year":1992,"month":6,"sex":"M"},{"name":"Emeka Kowalczyk","zip":"94703","year":1987,"month":5,"sex":"M"},{"name":"Yara Ashworth","zip":"94710","year":1987,"month":9,"sex":"F"},{"name":"Adele Whitlock","zip":"94707","year":1990,"month":7,"sex":"F"},{"name":"Daniela Wyndham","zip":"94704","year":1991,"month":9,"sex":"F"},{"name":"Mateo Ueda","zip":"94704","year":1993,"month":1,"sex":"M"},{"name":"Pablo Pavlenko","zip":"94707","year":1986,"month":7,"sex":"M"},{"name":"Fiona Esposito","zip":"94707","year":1986,"month":5,"sex":"F"},{"name":"Elena Novotny","zip":"94704","year":1990,"month":6,"sex":"F"},{"name":"Rosa Zabala","zip":"94707","year":1991,"month":5,"sex":"F"},{"name":"Abel Yamashita","zip":"94707","year":1996,"month":2,"sex":"M"},{"name":"Opal Grigoryan","zip":"94704","year":1993,"month":7,"sex":"F"},{"name":"Dorian Fontaine","zip":"94703","year":1993,"month":3,"sex":"M"},{"name":"Vera Villanueva","zip":"94707","year":1995,"month":4,"sex":"F"},{"name":"Wendell Devereaux","zip":"94704","year":1995,"month":2,"sex":"M"},{"name":"Bridget Kowalczyk","zip":"94703","year":1987,"month":11,"sex":"F"},{"name":"Greta Kirkpatrick","zip":"94704","year":1988,"month":7,"sex":"F"},{"name":"Nadia Grigoryan","zip":"94704","year":1997,"month":8,"sex":"F"},{"name":"Opal Ibarra","zip":"94704","year":1995,"month":11,"sex":"F"},{"name":"Kalani Stavros","zip":"94707","year":1990,"month":5,"sex":"F"},{"name":"Milo Rasmussen","zip":"94704","year":1997,"month":5,"sex":"M"},{"name":"Esme Pennington","zip":"94703","year":1989,"month":3,"sex":"F"},{"name":"Nathan Marchetti","zip":"94704","year":1992,"month":5,"sex":"M"},{"name":"Ingrid Hollingsworth","zip":"94703","year":1987,"month":11,"sex":"F"},{"name":"Cyrus Grigoryan","zip":"94703","year":1989,"month":8,"sex":"M"},{"name":"Cyrus Sandoval","zip":"94703","year":1986,"month":4,"sex":"M"},{"name":"Elena Xiong","zip":"94704","year":1988,"month":8,"sex":"F"},{"name":"Abel Grigoryan","zip":"94707","year":1997,"month":10,"sex":"M"},{"name":"Nils Castellanos","zip":"94704","year":1988,"month":1,"sex":"M"},{"name":"Rosa Castellanos","zip":"94707","year":1996,"month":4,"sex":"F"},{"name":"Willa Ashworth","zip":"94707","year":1988,"month":10,"sex":"F"},{"name":"Elias Nakamura","zip":"94703","year":1993,"month":9,"sex":"M"},{"name":"Elias Ashworth","zip":"94703","year":1992,"month":11,"sex":"M"},{"name":"Kalani Fairbanks","zip":"94707","year":1992,"month":12,"sex":"F"},{"name":"Caleb Sandoval","zip":"94707","year":1992,"month":1,"sex":"M"},{"name":"Milo Whitlock","zip":"94704","year":1986,"month":6,"sex":"M"},{"name":"Bridget Yamashita","zip":"94704","year":1986,"month":7,"sex":"F"},{"name":"Delia Halvorsen","zip":"94710","year":1992,"month":10,"sex":"F"},{"name":"Finn Kowalczyk","zip":"94703","year":1986,"month":9,"sex":"M"},{"name":"Bridget Fairbanks","zip":"94704","year":1991,"month":12,"sex":"F"},{"name":"Jolene Whitlock","zip":"94703","year":1994,"month":3,"sex":"F"},{"name":"Grace Yarborough","zip":"94704","year":1989,"month":5,"sex":"F"},{"name":"Camille Ellingson","zip":"94704","year":1995,"month":11,"sex":"F"},{"name":"Felix Wyndham","zip":"94707","year":1988,"month":11,"sex":"M"},{"name":"Paloma Zelaya","zip":"94707","year":1989,"month":8,"sex":"F"},{"name":"Mira Nakamura","zip":"94703","year":1994,"month":3,"sex":"F"},{"name":"Yusuf Halvorsen","zip":"94703","year":1997,"month":4,"sex":"M"},{"name":"Leona Thibodeaux","zip":"94703","year":1991,"month":2,"sex":"F"},{"name":"Oscar Devereaux","zip":"94704","year":1996,"month":5,"sex":"M"},{"name":"Victor Mbeki","zip":"94703","year":1992,"month":11,"sex":"M"},{"name":"Leon Bellweather","zip":"94703","year":1993,"month":8,"sex":"M"},{"name":"Esme Okafor","zip":"94707","year":1993,"month":3,"sex":"F"},{"name":"Imani Whitlock","zip":"94704","year":1987,"month":8,"sex":"F"},{"name":"Camille Pavlenko","zip":"94703","year":1997,"month":6,"sex":"F"},{"name":"Daniela Guerrero","zip":"94710","year":1996,"month":3,"sex":"F"},{"name":"Elena Okafor","zip":"94707","year":1987,"month":4,"sex":"F"},{"name":"Halle Sandoval","zip":"94710","year":1988,"month":11,"sex":"F"},{"name":"Elena Whitlock","zip":"94707","year":1990,"month":3,"sex":"F"},{"name":"Pierce Rasmussen","zip":"94710","year":1993,"month":3,"sex":"M"},{"name":"Isaac Ellingson","zip":"94703","year":1990,"month":10,"sex":"M"},{"name":"Willa Xiong","zip":"94703","year":1988,"month":7,"sex":"F"},{"name":"Selma Thibodeaux","zip":"94704","year":1992,"month":3,"sex":"F"},{"name":"Hector Hollingsworth","zip":"94703","year":1991,"month":8,"sex":"M"},{"name":"Rosa Isakov","zip":"94707","year":1992,"month":12,"sex":"F"},{"name":"Rafael Yarborough","zip":"94710","year":1995,"month":3,"sex":"M"},{"name":"Xavier Fairbanks","zip":"94704","year":1988,"month":10,"sex":"M"},{"name":"Tamar Hollingsworth","zip":"94703","year":1996,"month":10,"sex":"F"},{"name":"Abel Zabala","zip":"94703","year":1988,"month":5,"sex":"M"},{"name":"Caleb Guerrero","zip":"94704","year":1986,"month":3,"sex":"M"},{"name":"Beatriz Dunphy","zip":"94703","year":1991,"month":5,"sex":"F"},{"name":"Josefina Whitlock","zip":"94704","year":1992,"month":10,"sex":"F"},{"name":"Nathan Ibarra","zip":"94703","year":1995,"month":8,"sex":"M"},{"name":"Imani Abara","zip":"94710","year":1989,"month":12,"sex":"F"},{"name":"Esme Grigoryan","zip":"94703","year":1988,"month":11,"sex":"F"},{"name":"Bennett Quigley","zip":"94710","year":1986,"month":11,"sex":"M"},{"name":"Oscar Reyes","zip":"94704","year":1995,"month":9,"sex":"M"},{"name":"Pablo Kowalczyk","zip":"94710","year":1986,"month":1,"sex":"M"},{"name":"Bridget Lindqvist","zip":"94703","year":1986,"month":2,"sex":"F"},{"name":"Paloma Kirkpatrick","zip":"94707","year":1989,"month":3,"sex":"F"},{"name":"Mateo Hollingsworth","zip":"94707","year":1994,"month":11,"sex":"M"},{"name":"Elias Tolliver","zip":"94707","year":1997,"month":8,"sex":"M"}],"release":[{"zip":"94707","year":1990,"month":5,"sex":"F","visit":"Back pain"},{"zip":"94703","year":1991,"month":5,"sex":"F","visit":"Routine bloodwork"},{"zip":"94710","year":1993,"month":11,"sex":"M","visit":"Blood pressure check"},{"zip":"94710","year":1990,"month":10,"sex":"M","visit":"Nutrition consult"},{"zip":"94707","year":1987,"month":4,"sex":"M","visit":"Blood pressure check"},{"zip":"94703","year":1992,"month":12,"sex":"M","visit":"Routine bloodwork"},{"zip":"94707","year":1988,"month":1,"sex":"F","visit":"Dermatology referral"},{"zip":"94707","year":1988,"month":3,"sex":"F","visit":"Physical therapy"},{"zip":"94703","year":1987,"month":11,"sex":"F","visit":"Diabetes management"},{"zip":"94707","year":1986,"month":7,"sex":"M","visit":"Smoking cessation"},{"zip":"94704","year":1987,"month":12,"sex":"M","visit":"Allergy testing"},{"zip":"94704","year":1986,"month":1,"sex":"F","visit":"Dermatology referral"},{"zip":"94707","year":1990,"month":7,"sex":"F","visit":"Back pain"},{"zip":"94703","year":1989,"month":8,"sex":"M","visit":"Annual physical"},{"zip":"94707","year":1989,"month":12,"sex":"M","visit":"Routine bloodwork"},{"zip":"94704","year":1991,"month":9,"sex":"F","visit":"Migraine consultation"},{"zip":"94703","year":1986,"month":2,"sex":"F","visit":"Annual physical"},{"zip":"94704","year":1995,"month":9,"sex":"M","visit":"Migraine consultation"},{"zip":"94704","year":1996,"month":2,"sex":"M","visit":"Physical therapy"},{"zip":"94704","year":1993,"month":9,"sex":"M","visit":"Routine bloodwork"},{"zip":"94704","year":1997,"month":8,"sex":"F","visit":"Flu vaccination"},{"zip":"94703","year":1992,"month":11,"sex":"M","visit":"Blood pressure check"},{"zip":"94703","year":1994,"month":4,"sex":"F","visit":"Diabetes management"},{"zip":"94710","year":1986,"month":5,"sex":"F","visit":"Back pain"},{"zip":"94710","year":1996,"month":4,"sex":"M","visit":"Annual physical"},{"zip":"94703","year":1996,"month":7,"sex":"M","visit":"Physical therapy"},{"zip":"94703","year":1989,"month":11,"sex":"M","visit":"Dermatology referral"},{"zip":"94710","year":1990,"month":12,"sex":"M","visit":"Sprained ankle"},{"zip":"94703","year":1993,"month":3,"sex":"M","visit":"Back pain"},{"zip":"94710","year":1986,"month":3,"sex":"M","visit":"Smoking cessation"},{"zip":"94710","year":1988,"month":11,"sex":"F","visit":"Smoking cessation"},{"zip":"94703","year":1988,"month":5,"sex":"M","visit":"Flu vaccination"},{"zip":"94703","year":1994,"month":4,"sex":"F","visit":"Dermatology referral"},{"zip":"94710","year":1993,"month":3,"sex":"M","visit":"Smoking cessation"},{"zip":"94710","year":1992,"month":7,"sex":"F","visit":"Allergy testing"},{"zip":"94703","year":1988,"month":7,"sex":"F","visit":"Asthma follow-up"},{"zip":"94704","year":1989,"month":9,"sex":"F","visit":"Migraine consultation"},{"zip":"94703","year":1995,"month":10,"sex":"M","visit":"Annual physical"},{"zip":"94707","year":1997,"month":11,"sex":"F","visit":"Physical therapy"},{"zip":"94710","year":1990,"month":12,"sex":"M","visit":"Sprained ankle"},{"zip":"94707","year":1997,"month":8,"sex":"F","visit":"Mental health counseling"},{"zip":"94703","year":1990,"month":2,"sex":"F","visit":"Allergy testing"},{"zip":"94704","year":1992,"month":7,"sex":"F","visit":"Routine bloodwork"},{"zip":"94703","year":1994,"month":9,"sex":"M","visit":"Routine bloodwork"},{"zip":"94707","year":1988,"month":11,"sex":"M","visit":"Annual physical"},{"zip":"94704","year":1997,"month":5,"sex":"M","visit":"Annual physical"},{"zip":"94710","year":1986,"month":1,"sex":"M","visit":"Blood pressure check"},{"zip":"94710","year":1991,"month":5,"sex":"M","visit":"Diabetes management"},{"zip":"94703","year":1991,"month":10,"sex":"M","visit":"Flu vaccination"},{"zip":"94704","year":1987,"month":9,"sex":"M","visit":"Diabetes management"},{"zip":"94707","year":1992,"month":7,"sex":"F","visit":"Back pain"},{"zip":"94704","year":1992,"month":10,"sex":"F","visit":"Routine bloodwork"},{"zip":"94707","year":1992,"month":12,"sex":"F","visit":"Smoking cessation"},{"zip":"94704","year":1989,"month":12,"sex":"F","visit":"Asthma follow-up"},{"zip":"94707","year":1987,"month":8,"sex":"M","visit":"Diabetes management"},{"zip":"94703","year":1995,"month":8,"sex":"M","visit":"Dermatology referral"},{"zip":"94703","year":1986,"month":12,"sex":"F","visit":"Blood pressure check"},{"zip":"94707","year":1988,"month":7,"sex":"F","visit":"Smoking cessation"},{"zip":"94704","year":1994,"month":7,"sex":"F","visit":"Physical therapy"},{"zip":"94703","year":1993,"month":9,"sex":"M","visit":"Allergy testing"}],"target":{"name":"Odette Yarborough","zip":"94707","year":1997,"month":8,"sex":"F"}};
+const MON = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const T = DATA.target;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const born = p => MON[p.month-1] + " " + p.year;
+
+// ---- tables ----
+document.querySelector("#reltab tbody").innerHTML = DATA.release.map(p =>
+  `<tr class="${p.visit === "Mental health counseling" ? "hit" : ""}"><td>${p.zip}</td><td>${born(p)}</td><td>${p.sex}</td><td>${esc(p.visit)}</td></tr>`).join("");
+document.querySelector("#rolltab tbody").innerHTML = DATA.roll.map(p =>
+  `<tr><td>${esc(p.name)}</td><td>${p.zip}</td><td>${born(p)}</td><td>${p.sex}</td></tr>`).join("");
+document.getElementById("targetcard").innerHTML =
+  `ZIP ${T.zip} &nbsp;&middot;&nbsp; born ${born(T)} &nbsp;&middot;&nbsp; ${T.sex} &nbsp;&middot;&nbsp; <strong>Mental health counseling</strong>`;
+
+// ---- part 1 ----
+for (const id of ["q1yes","q1no"]) document.getElementById(id).addEventListener("click", e => {
+  document.querySelectorAll("#q1yes,#q1no").forEach(b => b.classList.remove("on"));
+  e.currentTarget.classList.add("on");
+  document.getElementById("q1out").hidden = false;
+});
+
+// ---- matcher ----
+const on = new Set();
+const matches = fields => DATA.roll.filter(p => [...fields].every(f => p[f] === T[f]));
+function redraw(){
+  const m = matches(on);
+  document.getElementById("num").textContent = m.length;
+  document.getElementById("numlabel").textContent =
+    on.size === 0 ? "registered voters — you have told it nothing yet"
+                  : "registered voters still match" + (m.length === 1 ? " — that is one person" : "");
+  const list = document.getElementById("namelist");
+  list.innerHTML = (m.length && m.length <= 12)
+    ? m.map(p => `<span class="chip ${m.length === 1 ? "win" : ""}">${esc(p.name)}</span>`).join("")
+    : "";
+  const out = document.getElementById("matchout");
+  if (m.length === 1 && on.size === 4){
+    out.hidden = false;
+    out.className = "out no";
+    out.innerHTML = "<strong>One person.</strong> The health file never contained a name. The voter roll never contained a diagnosis. You now have both.";
+  } else if (m.length <= 4 && on.size >= 3){
+    out.hidden = false; out.className = "out info";
+    out.innerHTML = `Down to ${m.length}. Switch on the last field.`;
+  } else { out.hidden = true; }
+}
+document.querySelectorAll("#toggles button").forEach(b => b.addEventListener("click", () => {
+  const f = b.dataset.f;
+  if (on.has(f)) { on.delete(f); b.classList.remove("on"); } else { on.add(f); b.classList.add("on"); }
+  redraw();
+}));
+redraw();
+
+// ---- name check ----
+const norm = s => s.toLowerCase().replace(/[^a-z]/g, "");
+function checkName(){
+  const out = document.getElementById("guessout");
+  const g = norm(document.getElementById("guess").value);
+  out.hidden = false;
+  if (!g) { out.className = "out info"; out.textContent = "Type a name first."; return; }
+  if (g === norm(T.name)) {
+    out.className = "out ok";
+    out.innerHTML = `<strong>${esc(T.name)}.</strong> You found a stranger's medical visit using two files that a county publishes on purpose, in about four minutes, with no hacking, no password and no law broken.`;
+  } else if (norm(T.name).includes(g) || g.includes(norm(T.name.split(" ")[1]))) {
+    out.className = "out info"; out.textContent = "Close — you need the full name as it appears on the roll.";
+  } else {
+    out.className = "out no"; out.textContent = "Not that one. Switch all four fields on above and read the single chip that is left.";
+  }
+}
+document.getElementById("check").addEventListener("click", checkName);
+document.getElementById("guess").addEventListener("keydown", e => { if (e.key === "Enter") checkName(); });
+
+// ---- solo + triple tables ----
+const LBL = {zip:"their ZIP code", year:"their birth year", month:"their birth month", sex:"their sex"};
+document.querySelector("#solo tbody").innerHTML = ["zip","year","month","sex"].map(f =>
+  `<tr><td>${LBL[f]}</td><td>${matches(new Set([f])).length} of 240</td></tr>`).join("");
+document.querySelector("#triples tbody").innerHTML = ["zip","year","month","sex"].map(f =>
+  `<tr><td>${LBL[f]}</td><td>${matches(new Set(["zip","year","month","sex"].filter(x => x !== f))).length}</td></tr>`).join("");
+
+// ---- fix it ----
+const sel = id => document.getElementById(id).value;
+function genKey(p){
+  const z = sel("zsel") === "full" ? p.zip : "947**";
+  const b = sel("bsel") === "exact" ? born(p)
+          : sel("bsel") === "year" ? String(p.year)
+          : `${Math.floor(p.year/5)*5}–${Math.floor(p.year/5)*5+4}`;
+  return z + "|" + b + "|" + (sel("ssel") === "yes" ? p.sex : "-");
+}
+function fix(){
+  const c = {};
+  for (const p of DATA.release) c[genKey(p)] = (c[genKey(p)] || 0) + 1;
+  const sizes = Object.values(c);
+  const min = Math.min(...sizes), alone = sizes.filter(v => v === 1).length;
+  const out = document.getElementById("fixout");
+  if (alone > 0){
+    out.className = "out no";
+    out.innerHTML = `<strong>Still not safe.</strong> ${alone} ${alone === 1 ? "person is" : "people are"} alone in their group, so ${alone === 1 ? "that row" : "each of those rows"} can be matched back to one voter. Smallest group: <strong>${min}</strong>.`;
+  } else {
+    out.className = "out ok";
+    out.innerHTML = `<strong>Safe against this attack.</strong> Every row now shares its description with at least <strong>${min - 1}</strong> other ${min - 1 === 1 ? "person" : "people"}, so a match never narrows to one. Smallest group: <strong>${min}</strong>.`;
+  }
+}
+["zsel","bsel","ssel"].forEach(id => document.getElementById(id).addEventListener("change", fix));
+fix();
+</script>
+</body>
+</html>

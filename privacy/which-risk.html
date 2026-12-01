@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Risk Actually Follows?</title>
+<style>
+:root{
+  --bg:#eef0f3; --panel:#fff; --ink:#18212b; --ink-soft:#5b6674; --rule:#d5dae1; --accent:#2f6fde;
+  --warn:#8a5a00; --warn-bg:#fdf3e2; --bad:#a3282f; --bad-bg:#fdecec; --good:#1f6b43; --good-bg:#e8f5ee;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12171d; --panel:#1b232c; --ink:#e9edf2; --ink-soft:#9aa5b3; --rule:#2f3a47; --accent:#6ea0ff;
+  --warn:#f0c173; --warn-bg:#352a14; --bad:#ff9a9a; --bad-bg:#3a1f21; --good:#8fdcb0; --good-bg:#15301f;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;padding:40px 16px 56px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-size:1.6rem;margin:0}
+.sub{color:var(--ink-soft);margin:6px 0 0}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin:0 0 12px;font-family:var(--mono)}
+h3{font-size:1rem;margin:0 0 6px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px}
+.note{font-size:.88rem;color:var(--ink-soft)}
+a{color:var(--accent)}
+p{margin:0 0 10px}
+p:last-child{margin-bottom:0}
+button{font:inherit;font-size:.92rem;padding:8px 14px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input[type=text]{font:inherit;padding:8px 10px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink);min-width:230px}
+select{font:inherit;font-size:.92rem;padding:7px 9px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--rule)}
+th{font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.scroll{max-height:300px;overflow:auto;border:1px solid var(--rule);border-radius:7px;background:var(--bg)}
+tr.hit td{background:var(--warn-bg);font-weight:600}
+.card{background:var(--bg);border:1px solid var(--rule);border-left:4px solid var(--warn);
+  border-radius:7px;padding:13px 15px;font-family:var(--mono);font-size:.88rem}
+.big{font-size:2.1rem;font-weight:700;font-family:var(--mono);line-height:1.1}
+.cnt{display:flex;align-items:baseline;gap:10px;margin:14px 0 4px}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:4px 11px;font-size:.85rem}
+.chip.win{background:var(--bad-bg);border-color:var(--bad);color:var(--ink);font-weight:600}
+.out{margin-top:12px;border-radius:7px;padding:12px 14px;font-size:.92rem}
+.out.ok{background:var(--good-bg);border:1px solid var(--good)}
+.out.no{background:var(--bad-bg);border:1px solid var(--bad)}
+.out.info{background:var(--warn-bg);border:1px solid var(--warn)}
+.grid{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:.78rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.write{background:var(--warn-bg);border:1px solid var(--warn);border-radius:7px;padding:12px 14px;font-size:.9rem;margin-top:12px}
+.write strong{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.exam{background:var(--bg);border:1px dashed var(--rule);border-radius:7px;padding:13px 15px;font-size:.9rem}
+.passage{background:var(--bg);border-left:3px solid var(--rule);border-radius:0 6px 6px 0;
+  padding:12px 15px;font-size:.93rem;margin:0}
+.score{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);
+  border:1px solid var(--rule);border-radius:8px;padding:12px 18px;font-family:var(--mono);font-size:.9rem;
+  position:sticky;top:10px;z-index:5}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.opts button{display:flex;gap:11px;align-items:flex-start;text-align:left;width:100%;padding:11px 14px;line-height:1.45}
+.opts button:disabled{cursor:default;opacity:1}
+.opts button .ltr{flex:0 0 auto;font-family:var(--mono);font-weight:700;color:var(--ink-soft)}
+.opts button.key{background:var(--good-bg);border-color:var(--good)}
+.opts button.key .ltr{color:var(--good)}
+.opts button.miss{background:var(--bad-bg);border-color:var(--bad)}
+.opts button.miss .ltr{color:var(--bad)}
+footer{font-size:.82rem;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Which Risk Actually Follows?</h1>
+    <p class="sub">Unit 1, Lab 4 &middot; Privacy, Part 2. In pairs. Agree on an answer out loud before you click &mdash; the clicking is not the point.</p>
+  </header>
+
+  <section class="panel">
+    <h2>What this is for</h2>
+    <p>On the AP exam, 5 of the 70 multiple-choice questions come attached to a <strong>reading passage describing a computing innovation</strong>. One of those five is usually about data privacy, and it almost never asks you to define a term.</p>
+    <p>It describes a system, tells you exactly what data that system stores, and asks which risk follows. <strong>The wrong answers are real.</strong> Phishing is real. Malware is real. Rogue access points are real. They are simply not consequences of the system in front of you.</p>
+    <p class="note">Below are six questions across five systems. For each one, the wrong answers are things that genuinely happen &mdash; your job is to decide which one this system actually causes.</p>
+  </section>
+
+  <div class="score" role="status" aria-live="polite">
+    <span id="scoretext">Not started</span>
+    <button id="reset" type="button">Start over</button>
+  </div>
+
+  <div id="qs"></div>
+
+  <section class="panel" id="wrapup" hidden>
+    <h2>The pattern</h2>
+    <p>Go back over the ones you missed and check whether the answer you picked was <em>false</em>, or just <em>true and irrelevant</em>. Almost always it is the second one. That is the whole design of these questions.</p>
+    <p>Three habits that work:</p>
+    <p style="margin:8px 0">1. <strong>Underline what the system stores.</strong> The answer is nearly always about that data, not about how someone might break in.</p>
+    <p style="margin:8px 0">2. <strong>Ask whether the risk needs an attacker.</strong> Phishing, malware and rogue access points all need someone to attack. Aggregation does not &mdash; it happens when the system works exactly as designed.</p>
+    <p style="margin:8px 0">3. <strong>Check the question word.</strong> "Most likely", "LEAST likely" and "data privacy concern" are doing real work. A question about privacy is not a question about security.</p>
+    <div class="write"><strong>Write this down</strong><br>Pick the question you got wrong that annoyed you most. Write the wrong answer you chose, and one sentence on why it was true but not the answer.</div>
+  </section>
+
+  <section class="panel">
+    <h2>On the AP exam</h2>
+    <div class="exam">
+      <p><strong>Structure:</strong> 70 multiple-choice questions &mdash; 57 single-select, 5 single-select attached to one reading passage about a computing innovation, and 8 multi-select. Big Idea 5 is 21&ndash;26% of the exam, and Practice 5 (Computing Innovations) is 28&ndash;33% &mdash; the largest practice on the test.</p>
+      <p><strong>The learning objectives behind these questions:</strong> IOC-2.A (risks to privacy from collecting and storing personal data), IOC-1.A (an effect can be both beneficial and harmful), and IOC-1.B (impact beyond the intended purpose). The wrong answers are usually IOC-2.B and IOC-2.C &mdash; protection and unauthorized access &mdash; dropped in where they do not belong.</p>
+    </div>
+  </section>
+
+  <footer><a href="re-identify.html">&larr; Part 1: Re-Identify</a> &middot; <a href="../index.html">All pages</a></footer>
+
+</div>
+<script>
+const QS = [
+  {
+    system: "Classroom attendance",
+    passage: "A school district replaces paper attendance sheets with an app. At the start of each period, students scan a QR code posted beside the classroom door. The app records the student’s ID number, the room number, and the time of the scan. Every scan is kept in a district database for the whole school year. Teachers can see who is present in their own class; district staff can see all records.",
+    ask: "Which of the following is the most likely <strong>data privacy</strong> concern of the new system?",
+    opts: [
+      {t:"A student could be sent an email appearing to come from the district, asking them to confirm their password by clicking a link.",
+       why:"This is phishing (IOC-2.C.1), and it is a real risk at any school. But nothing in this system causes it. The attendance app never asks for a password by email, and this attack would work just as well against the old paper system’s district accounts."},
+      {t:"The scan records can be combined to reconstruct where each student was at every point of the day, and which students were repeatedly in the same room at the same time.", ok:true,
+       why:"This is the one. Each individual scan is trivial — one student, one room, one time. Stored for a year and read together, they become a movement log and a social map. Nobody has to attack anything; this is the system working exactly as designed."},
+      {t:"The app sends data over the school wireless network, so a rogue access point could intercept scans as they are transmitted.",
+       why:"Rogue access points are real (IOC-2.C.4). But this is a risk of sending any data over any network, not a consequence of what this system chose to store. It is also the smaller problem: a rogue access point sees the scans that pass through it, while the database holds the entire year."},
+      {t:"A student could scan a QR code placed by someone else that installs malware on their phone.",
+       why:"Malicious QR codes are a genuine thing. But that is a risk of the student’s scanning habits, not of the attendance data the district collects — and the question asks about a data privacy concern, not about device security."}
+    ]
+  },
+  {
+    system: "Fitness route heat map",
+    passage: "A fitness watch company publishes a global heat map showing where its users run. The map is built from every route its users have recorded. Before publishing, the company removes all names, account numbers and timestamps. The published map shows only lines on a world map, brighter where more people have run.",
+    ask: "Which of the following is the most likely <strong>data privacy</strong> concern of the published map?",
+    opts: [
+      {t:"If user accounts are not protected by multifactor authentication, someone who guesses a password could download that user’s saved routes.",
+       why:"True about the accounts (IOC-2.B.1). But the question is about the published map, which contains no accounts, no logins and no passwords at all."},
+      {t:"If the company’s digital certificate were compromised, users could not verify that they were connected to the real service.",
+       why:"Certificate authorities and the trust model are real (IOC-2.B.6), and completely unrelated to publishing an aggregated map."},
+      {t:"In an area with very few users, a single person’s routes may be the only lines on the map, and routes that begin and end at the same point reveal where that person lives.", ok:true,
+       why:"This is the one. Removing names does not make aggregated data anonymous when the aggregate is thin. This is not hypothetical: in 2018 this exact map revealed the layout and patrol routes of overseas military bases, because the only people running there were the personnel stationed there."},
+      {t:"Users who do not run antivirus software could have their stored route files altered by malware.",
+       why:"Malware is real (IOC-2.B.9). It has nothing to do with a map the company publishes itself."}
+    ]
+  },
+  {
+    system: "Grocery loyalty card",
+    passage: "A grocery chain offers customers a loyalty card that gives discounts at the register. Each time the card is scanned, the system records the card number, every item purchased, the store location, and the time. When customers signed up for the card, they provided their name, email address and home address.",
+    ask: "Which of the following is the most likely <strong>data privacy</strong> concern of the loyalty program?",
+    opts: [
+      {t:"Purchase histories can be analyzed to deduce facts about a customer that the customer never provided, such as a pregnancy or a medical condition, and the company can act on those deductions.", ok:true,
+       why:"This is the one, and it is the clearest real-world case on this page. In 2012 a retailer’s purchase-pattern model identified a teenage customer as pregnant and mailed her baby coupons before her family knew. No single purchase was sensitive. The pattern was."},
+      {t:"If the connection between the register and the company’s servers is not encrypted, card numbers could be intercepted in transit.",
+       why:"Encryption in transit matters (IOC-2.B.5). But intercepting a loyalty card number is a far smaller problem than what the company itself does with a complete purchase history it is keeping on purpose."},
+      {t:"Customers who choose weak passwords for their online loyalty account could have the account accessed by someone else.",
+       why:"True (IOC-2.B.2), and true of every online account ever made. Nothing about a loyalty program makes it the main concern here."},
+      {t:"If the chain does not install software updates, a flaw in the register software could be exploited.",
+       why:"Real (IOC-2.B.10). This is a security housekeeping issue, not a consequence of the data this program is designed to collect."}
+    ]
+  },
+  {
+    system: "Homework help app",
+    passage: "A homework-help app lets a student ask a question out loud instead of typing it. The student presses a button to start recording and presses it again to stop. Each recording is uploaded with the student’s account name attached and is kept by the company so that it can improve the app’s speech recognition.",
+    ask: "Which of the following is the most likely <strong>data privacy</strong> concern of the app?",
+    opts: [
+      {t:"Students could use the app to get answers to assignments they were supposed to complete on their own.",
+       why:"A real concern, and probably the first one a teacher raises. It is not a privacy concern — nobody’s personal information is exposed by it. Read the question word."},
+      {t:"Audio recorded between the two button presses can capture conversation unrelated to the question, including other people who never agreed to be recorded, all stored under a named student account.", ok:true,
+       why:"This is the one. The microphone does not know what is homework and what is not, the recording is tied to an identified student, and the company keeps it indefinitely for a purpose the student was not asking for. That is IOC-2.A.11 — information used in ways that were not intended."},
+      {t:"A student could receive an email that appears to come from the app asking them to re-enter their account password.",
+       why:"Phishing again (IOC-2.C.1). Nothing about a voice feature makes it more likely."},
+      {t:"If the student uses the app on public wifi, a rogue access point could intercept the upload.",
+       why:"Real (IOC-2.C.4), and it requires an attacker to be present. The concern in the keyed answer requires nobody at all — just the app doing its job."}
+    ]
+  },
+  {
+    system: "Transit tap card",
+    passage: "A city replaces paper bus transfers with a plastic tap card. Riders tap the card on a reader when they board. A card can be bought with cash and used without giving any information, or it can be registered to a name and email address, in which case the balance is restored if the card is lost. The system records the card number, the stop, and the time of every tap.",
+    ask: "Of the following potential benefits, which is <strong>LEAST</strong> likely to be provided by the new system?",
+    opts: [
+      {t:"The transit agency can see which stops are busiest at which times and change how often buses run.",
+       why:"This is a real benefit and a main reason agencies do this. Tap data is exactly what service planning needs."},
+      {t:"A rider who loses a registered card does not lose the money that was on it.",
+       why:"Stated directly in the passage. This is a benefit the system does provide."},
+      {t:"Riders who pay cash and do not register a card receive the same protection against losing their balance as riders who register.", ok:true,
+       why:"This is the one. It is the opposite of what the passage describes — balance protection is exactly what registering buys you. Note what that means in practice: the rider who cannot or will not give their name is the rider who loses their money. The protection and the privacy are traded against each other."},
+      {t:"Riders no longer need to carry exact change to board a bus.",
+       why:"A real benefit of any stored-value card."}
+    ]
+  },
+  {
+    system: "Transit tap card",
+    passage: "Same system as the previous question. A city replaces paper bus transfers with a plastic tap card. Riders may register the card to a name and email address to protect the balance. The system records the card number, the stop, and the time of every tap.",
+    ask: "Which of the following is the most likely <strong>data privacy</strong> concern of the new system?",
+    opts: [
+      {t:"A card could be cloned by someone with the right equipment, allowing them to spend the balance.",
+       why:"A real security risk, and a real cost to the rider. It is theft, not a privacy exposure — nothing about the rider is revealed."},
+      {t:"For a registered card, the record of every tap builds a history of where that rider travels and when, over months, linked to their name.", ok:true,
+       why:"This is the one. One tap is nothing. A year of taps shows where someone lives, where they work, what time they leave, who they visit and when that changed. The system does not have to be attacked for this to exist — it is created by the system running normally."},
+      {t:"Riders could receive an email appearing to come from the transit agency asking them to confirm their card number.",
+       why:"Phishing (IOC-2.C.1). Possible, and not a consequence of what this system stores."},
+      {t:"If the agency’s encryption keys were stolen, an attacker could read tap data in transit.",
+       why:"Real (IOC-2.B.5). But the agency already holds the complete history in readable form — that is the point of collecting it. The attacker is a side issue next to the collection itself."}
+    ]
+  }
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LETTER = ["A","B","C","D"];
+let answered = [];
+
+function render(){
+  answered = QS.map(() => null);
+  document.getElementById("qs").innerHTML = QS.map((q,i) => `
+    <section class="panel">
+      <h2>Question ${i+1} &middot; ${esc(q.system)}</h2>
+      <p class="passage">${esc(q.passage)}</p>
+      <p style="margin-top:12px">${q.ask}</p>
+      <div class="opts" data-q="${i}">
+        ${q.opts.map((o,j) => `<button type="button" data-o="${j}"><span class="ltr">${LETTER[j]}</span>${esc(o.t)}</button>`).join("")}
+      </div>
+      <div class="out" id="fb${i}" hidden></div>
+    </section>`).join("");
+  document.querySelectorAll(".opts button").forEach(b => b.addEventListener("click", pick));
+  document.getElementById("wrapup").hidden = true;
+  score();
+}
+
+function pick(e){
+  const btn = e.currentTarget;
+  const qi = +btn.parentElement.dataset.q, oi = +btn.dataset.o;
+  if (answered[qi] !== null) return;
+  const q = QS[qi], o = q.opts[oi];
+  answered[qi] = !!o.ok;
+  btn.parentElement.querySelectorAll("button").forEach((b,j) => {
+    b.disabled = true;
+    if (q.opts[j].ok) b.classList.add("key");
+    else if (j === oi) b.classList.add("miss");
+  });
+  const fb = document.getElementById("fb" + qi);
+  fb.hidden = false;
+  fb.className = "out " + (o.ok ? "ok" : "no");
+  const keyed = q.opts.findIndex(x => x.ok);
+  fb.innerHTML = o.ok
+    ? `<strong>Correct — ${LETTER[oi]}.</strong> ${esc(o.why)}`
+    : `<strong>Not ${LETTER[oi]}.</strong> ${esc(o.why)}<br><br><strong>The answer is ${LETTER[keyed]}.</strong> ${esc(q.opts[keyed].why)}`;
+  score();
+}
+
+function score(){
+  const done = answered.filter(a => a !== null).length;
+  const right = answered.filter(a => a === true).length;
+  document.getElementById("scoretext").textContent =
+    done === 0 ? "Not started" : `${right} of ${done} correct${done === QS.length ? " — all six answered" : ""}`;
+  if (done === QS.length) document.getElementById("wrapup").hidden = false;
+}
+
+document.getElementById("reset").addEventListener("click", render);
+render();
+</script>
+</body>
+</html>
