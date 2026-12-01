@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy</title>
+<style>
+:root{
+  --bg:#eef0f3; --panel:#fff; --ink:#18212b; --ink-soft:#5b6674; --rule:#d5dae1; --accent:#2f6fde;
+  --warn:#8a5a00; --warn-bg:#fdf3e2; --bad:#a3282f; --bad-bg:#fdecec; --good:#1f6b43; --good-bg:#e8f5ee;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12171d; --panel:#1b232c; --ink:#e9edf2; --ink-soft:#9aa5b3; --rule:#2f3a47; --accent:#6ea0ff;
+  --warn:#f0c173; --warn-bg:#352a14; --bad:#ff9a9a; --bad-bg:#3a1f21; --good:#8fdcb0; --good-bg:#15301f;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;padding:40px 16px 56px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-size:1.6rem;margin:0}
+.sub{color:var(--ink-soft);margin:6px 0 0}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin:0 0 12px;font-family:var(--mono)}
+h3{font-size:1rem;margin:0 0 6px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px}
+.note{font-size:.88rem;color:var(--ink-soft)}
+a{color:var(--accent)}
+p{margin:0 0 10px}
+p:last-child{margin-bottom:0}
+button{font:inherit;font-size:.92rem;padding:8px 14px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input[type=text]{font:inherit;padding:8px 10px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink);min-width:230px}
+select{font:inherit;font-size:.92rem;padding:7px 9px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--rule)}
+th{font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.scroll{max-height:300px;overflow:auto;border:1px solid var(--rule);border-radius:7px;background:var(--bg)}
+tr.hit td{background:var(--warn-bg);font-weight:600}
+.card{background:var(--bg);border:1px solid var(--rule);border-left:4px solid var(--warn);
+  border-radius:7px;padding:13px 15px;font-family:var(--mono);font-size:.88rem}
+.big{font-size:2.1rem;font-weight:700;font-family:var(--mono);line-height:1.1}
+.cnt{display:flex;align-items:baseline;gap:10px;margin:14px 0 4px}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:4px 11px;font-size:.85rem}
+.chip.win{background:var(--bad-bg);border-color:var(--bad);color:var(--ink);font-weight:600}
+.out{margin-top:12px;border-radius:7px;padding:12px 14px;font-size:.92rem}
+.out.ok{background:var(--good-bg);border:1px solid var(--good)}
+.out.no{background:var(--bad-bg);border:1px solid var(--bad)}
+.out.info{background:var(--warn-bg);border:1px solid var(--warn)}
+.grid{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:.78rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.write{background:var(--warn-bg);border:1px solid var(--warn);border-radius:7px;padding:12px 14px;font-size:.9rem;margin-top:12px}
+.write strong{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.exam{background:var(--bg);border:1px dashed var(--rule);border-radius:7px;padding:13px 15px;font-size:.9rem}
+.steps{display:flex;flex-direction:column;gap:12px;counter-reset:s}
+a.step{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:inherit;background:var(--panel);
+  border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;padding:15px 17px}
+a.step:hover{border-color:var(--accent)}
+a.step:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{counter-increment:s;flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;
+  font-weight:700;font-size:.85rem;display:grid;place-items:center;margin-top:1px;font-family:var(--mono)}
+.num::before{content:counter(s)}
+.bdy{flex:1}
+.name{font-weight:600;display:block}
+.what{font-size:.9rem;color:var(--ink-soft);display:block;margin-top:2px}
+.how{font-size:.84rem;color:var(--accent);display:block;margin-top:5px;font-family:var(--mono)}
+.docs{display:flex;flex-direction:column;gap:10px}
+.doc{display:block;background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:13px 15px}
+.doc .what{color:var(--ink-soft)}
+.todo{background:var(--warn-bg);border:1px solid var(--warn);border-radius:7px;padding:12px 14px;font-size:.9rem}
+.arc{background:var(--bg);border:1px dashed var(--rule);border-radius:7px;padding:13px 15px;font-size:.9rem}
+footer{font-size:.82rem;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Privacy</h1>
+    <p class="sub">Unit 1, Lab 4. Work through these in order with your partner. Everything you need is on this page.</p>
+  </header>
+
+  <section class="panel">
+    <h2>Before you start</h2>
+    <p>Open your <strong>pair working doc</strong> &mdash; one per pair &mdash; and keep it beside these pages. Each part tells you when to write in it, and it is while you are working, not at the end.</p>
+    <p class="note" style="margin:0">Part 3 is the exception: you share a screen with your partner, but <strong>you each write your own answers</strong>. Nothing you type on these pages is sent anywhere.</p>
+  </section>
+
+  <section>
+    <h2>The four parts</h2>
+    <div class="steps">
+      <a class="step" href="re-identify.html">
+        <span class="num"></span>
+        <span class="bdy">
+          <span class="name">Re-Identify</span>
+          <span class="what">A county publishes clinic visits with every name removed, and separately sells its voter roll. Neither file has a secret in it. Put them side by side and find out who went to the doctor for what — then try to fix the release so nobody can.</span>
+          <span class="how">in pairs &middot; ~20 min</span>
+        </span>
+      </a>
+
+      <a class="step" href="what-the-photo-knows.html">
+        <span class="num"></span>
+        <span class="bdy">
+          <span class="name">What the Photo Knows</span>
+          <span class="what">A photo file holds the picture and it holds a record of where and when you were. Sort ten questions by which half answers them, then trace a stranger’s whole week from twelve photos you are not allowed to look at.</span>
+          <span class="how">in pairs &middot; ~18 min</span>
+        </span>
+      </a>
+
+      <a class="step" href="both-sides.html">
+        <span class="num"></span>
+        <span class="bdy">
+          <span class="name">Both Sides</span>
+          <span class="what">Six real systems. You have to write a genuine benefit and a genuine harm for each one before the page will show you anything. Harder than it sounds, and it is the half of the exam that students who only learned “privacy bad” get wrong.</span>
+          <span class="how">in pairs, but you each write &middot; ~20 min</span>
+        </span>
+      </a>
+
+      <a class="step" href="which-risk.html">
+        <span class="num"></span>
+        <span class="bdy">
+          <span class="name">Which Risk Actually Follows?</span>
+          <span class="what">Six exam-shaped questions about five systems. Every wrong answer is a real thing that really happens — phishing, malware, rogue access points. Only one of them is caused by the system in front of you.</span>
+          <span class="how">in pairs &middot; ~22 min</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Why this order</h2>
+    <div class="arc">
+      <p>Part 1 shows you that <strong>combining harmless files exposes things neither file contained</strong>. Part 2 takes that idea and points it at a single photo, which turns out to be two files in a trenchcoat. Part 3 stops you concluding that all data collection is simply bad, because the exam will punish you for that. Part 4 is the drill: the exam does not ask you to define privacy, it describes a system and asks which risk follows.</p>
+      <p style="margin-bottom:0">The whole lab is about 80 minutes, so it fits one block with time to talk.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>What you turn in</h2>
+    <div class="docs">
+      <div class="doc">
+        <span class="name">Pair working doc</span>
+        <span class="what">One per pair. Parts 1 and 2 tell you what to write in it. Part 3 gives you a block of text to paste in.</span>
+      </div>
+    </div>
+    <p class="todo" style="margin-top:12px">Find the document in Google Classroom.</p>
+  </section>
+
+  <footer>Albany High School &middot; CS Principles &middot; <a href="../index.html">All pages</a></footer>
+</div>
+</body>
+</html>

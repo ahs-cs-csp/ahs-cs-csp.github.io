@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Both Sides</title>
+<style>
+:root{
+  --bg:#eef0f3; --panel:#fff; --ink:#18212b; --ink-soft:#5b6674; --rule:#d5dae1; --accent:#2f6fde;
+  --warn:#8a5a00; --warn-bg:#fdf3e2; --bad:#a3282f; --bad-bg:#fdecec; --good:#1f6b43; --good-bg:#e8f5ee;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12171d; --panel:#1b232c; --ink:#e9edf2; --ink-soft:#9aa5b3; --rule:#2f3a47; --accent:#6ea0ff;
+  --warn:#f0c173; --warn-bg:#352a14; --bad:#ff9a9a; --bad-bg:#3a1f21; --good:#8fdcb0; --good-bg:#15301f;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;padding:40px 16px 56px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-size:1.6rem;margin:0}
+.sub{color:var(--ink-soft);margin:6px 0 0}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin:0 0 12px;font-family:var(--mono)}
+h3{font-size:1rem;margin:0 0 6px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px}
+.note{font-size:.88rem;color:var(--ink-soft)}
+a{color:var(--accent)}
+p{margin:0 0 10px}
+p:last-child{margin-bottom:0}
+button{font:inherit;font-size:.92rem;padding:8px 14px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input[type=text]{font:inherit;padding:8px 10px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink);min-width:230px}
+select{font:inherit;font-size:.92rem;padding:7px 9px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--rule)}
+th{font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.scroll{max-height:300px;overflow:auto;border:1px solid var(--rule);border-radius:7px;background:var(--bg)}
+tr.hit td{background:var(--warn-bg);font-weight:600}
+.card{background:var(--bg);border:1px solid var(--rule);border-left:4px solid var(--warn);
+  border-radius:7px;padding:13px 15px;font-family:var(--mono);font-size:.88rem}
+.big{font-size:2.1rem;font-weight:700;font-family:var(--mono);line-height:1.1}
+.cnt{display:flex;align-items:baseline;gap:10px;margin:14px 0 4px}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:4px 11px;font-size:.85rem}
+.chip.win{background:var(--bad-bg);border-color:var(--bad);color:var(--ink);font-weight:600}
+.out{margin-top:12px;border-radius:7px;padding:12px 14px;font-size:.92rem}
+.out.ok{background:var(--good-bg);border:1px solid var(--good)}
+.out.no{background:var(--bad-bg);border:1px solid var(--bad)}
+.out.info{background:var(--warn-bg);border:1px solid var(--warn)}
+.grid{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:.78rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.write{background:var(--warn-bg);border:1px solid var(--warn);border-radius:7px;padding:12px 14px;font-size:.9rem;margin-top:12px}
+.write strong{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.exam{background:var(--bg);border:1px dashed var(--rule);border-radius:7px;padding:13px 15px;font-size:.9rem}
+.quote{background:var(--bg);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;padding:11px 14px;font-size:.92rem}
+.score{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);
+  border:1px solid var(--rule);border-radius:8px;padding:12px 18px;font-family:var(--mono);font-size:.9rem;
+  position:sticky;top:10px;z-index:5}
+.twin{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+.twin .fld{flex:1 1 260px}
+textarea{font:inherit;font-size:.92rem;width:100%;padding:9px 11px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink);resize:vertical;line-height:1.5}
+textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#sumtext{font-family:var(--mono);font-size:.84rem}
+.gate{color:var(--bad)}
+.reveal{margin-top:14px;border-top:1px solid var(--rule);padding-top:14px}
+.cols{display:flex;gap:14px;flex-wrap:wrap}
+.col{flex:1 1 270px;border-radius:7px;padding:12px 15px}
+.col h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;font-family:var(--mono);margin:0 0 8px}
+.col ul{margin:0;padding-left:18px}
+.col li{margin-bottom:7px;font-size:.9rem}
+.col li:last-child{margin-bottom:0}
+.col.good{background:var(--good-bg);border:1px solid var(--good)}
+.col.bad{background:var(--bad-bg);border:1px solid var(--bad)}
+.whopays{margin-top:12px;background:var(--bg);border:1px dashed var(--rule);border-radius:7px;padding:11px 14px;font-size:.9rem}
+footer{font-size:.82rem;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Both Sides</h1>
+    <p class="sub">Unit 1, Lab 4 &middot; Privacy, Part 3. In pairs, but each of you writes. Nothing on this page is sent anywhere &mdash; it stays in your browser.</p>
+  </header>
+
+  <section class="panel">
+    <h2>Why this one is harder than it looks</h2>
+    <p>By now you have spent a class finding out how little it takes to identify someone. The natural conclusion is that collecting data is bad and that is the end of it.</p>
+    <p>That conclusion will cost you points, and it is also not true. The College Board is specific about this:</p>
+    <p class="quote">IOC-1.A.4 &mdash; "A single effect can be viewed as both beneficial and harmful by different people, or even by the same person."</p>
+    <p>So the exam asks things like <em>"Of the following potential benefits, which is LEAST likely to be provided by the system?"</em> You cannot answer that unless you can generate the real benefits yourself. A student who can only argue one side has to guess.</p>
+    <p><strong>Six systems below.</strong> For each one you must write a <em>genuine</em> benefit and a <em>genuine</em> harm before the page will show you anything. Not a sarcastic benefit. A real one, that a reasonable person would give.</p>
+  </section>
+
+  <div class="score" role="status" aria-live="polite">
+    <span id="scoretext">0 of 6 done</span>
+    <button id="reset" type="button">Clear everything</button>
+  </div>
+
+  <div id="rounds"></div>
+
+  <section class="panel" id="summary" hidden>
+    <h2>What you wrote</h2>
+    <p>Paste this into your pair doc.</p>
+    <textarea id="sumtext" rows="14" readonly></textarea>
+    <div class="btns"><button type="button" id="copy">Copy to clipboard</button><span id="copied" class="note" hidden>Copied.</span></div>
+  </section>
+
+  <section class="panel">
+    <h2>The pattern worth taking away</h2>
+    <p>Look back at your six pairs and ask a different question about each: <strong>is the person who gains the same person who pays?</strong></p>
+    <p>Sometimes yes &mdash; you give up location history and you get directions. That is a trade you made.</p>
+    <p>Often no. The shopper scanned by a camera is not the store that saves money. The person in the background of someone else's photo never installed the app. The patient whose record is studied is not the future patient who is cured. The person who called 911 is not the journalist reading the map.</p>
+    <p><strong>"Who gains and who pays" is usually a better question than "is this good or bad",</strong> and it is almost always the question an exam answer turns on.</p>
+  </section>
+
+  <section class="panel">
+    <h2>On the AP exam</h2>
+    <div class="exam">
+      <p><strong>IOC-1.A.4</strong> &mdash; a single effect can be both beneficial and harmful.<br>
+      <strong>IOC-1.B.2</strong> &mdash; some uses of a computing innovation have a harmful impact on society, the economy or culture.<br>
+      <strong>IOC-1.B.3</strong> &mdash; responsible programmers try to consider unintended uses and their effects.<br>
+      <strong>IOC-2.A.8 and 2.A.9</strong> &mdash; personal information placed online can <em>enhance</em> a user&rsquo;s experience and simplify purchases. Those two are in the framework on purpose, and students who learned "privacy bad" miss them.</p>
+      <p>Two question shapes come out of this directly: <em>"which is LEAST likely to be a benefit"</em>, and the reading-passage question that asks what a system does <em>beyond its intended purpose</em>. Both need you to be fluent in the good case.</p>
+    </div>
+  </section>
+
+  <footer><a href="what-the-photo-knows.html">&larr; Part 2: What the Photo Knows</a> &middot; <a href="which-risk.html">Part 4: Which Risk Actually Follows? &rarr;</a> &middot; <a href="index.html">Unit guide</a></footer>
+
+</div>
+<script>
+const CASES = [
+  {
+    name: "Live traffic routing",
+    desc: "Your phone reports its location continuously to a maps service. The service combines everyone’s positions to see where traffic is slow and routes drivers around it.",
+    benefits: ["Drivers are routed around jams in real time, which saves time and fuel for everybody — including people who are not sharing anything.",
+               "The service can detect a crash from a sudden stop pattern before anyone has reported it.",
+               "It only works at all because so many people contribute. This is crowdsourcing (IOC-1.E) doing something no single person could do."],
+    harms: ["Routing needs to know where you are now. It does not need a permanent history — but one exists anyway, and it is kept.",
+            "That history has been subpoenaed, sold to data brokers, and exposed in breaches.",
+            "A location history shows your home, your workplace, the clinic you visited, the place of worship you attend and the protest you went to. None of that was the thing you asked for."],
+    gains: "Every driver on the road, including those who share nothing.",
+    pays: "Everyone who shares — continuously, long after the trip is over."
+  },
+  {
+    name: "Monitoring on school laptops",
+    desc: "A district installs software on school-issued laptops that reads what students type and flags language associated with self-harm or violence. Flags go to a counselor, and sometimes to police after hours.",
+    benefits: ["Districts using this have identified students in real crisis and intervened in time. That is a documented outcome, not a hypothetical.",
+               "It can surface a threat to other students before it happens.",
+               "A student who would never walk into an office can be reached by someone who noticed."],
+    harms: ["‘What you type’ includes drafts never sent, searches about your own identity, and messages to friends. All of it, all the time, not just the flagged part.",
+            "False flags are common — song lyrics, a history essay, a joke. Some have produced police contact at a student’s home.",
+            "Flagging has outed LGBTQ+ students to their families before they chose to come out. The software cannot tell a crisis from a private search."],
+    gains: "The district, which reduces its liability, and the small number of students genuinely in crisis.",
+    pays: "Every student, every keystroke — and most heavily the students the software reads wrong."
+  },
+  {
+    name: "Hospital records for research",
+    desc: "A hospital system shares patient records with medical researchers. Names, addresses and ID numbers are removed first. The records keep age, ZIP code, sex, diagnosis and treatment outcome.",
+    benefits: ["Almost everything medicine knows about which treatments work comes from studying records like these.",
+               "Dangerous drug interactions get spotted in months instead of years.",
+               "You personally benefit from records research done on strangers who never knew your name."],
+    harms: ["You already know this one from Part 1. ZIP code, age and sex together are not anonymous, and ‘de-identified’ is a claim about effort, not a guarantee.",
+            "Patients consented to treatment, not to every study their record is later used in.",
+            "The risk grows over time: each new public dataset gives someone another file to join against."],
+    gains: "Future patients — people who do not exist yet and cannot be asked.",
+    pays: "Present patients, who were not asked either."
+  },
+  {
+    name: "Facial recognition in a store",
+    desc: "A retail chain runs facial recognition on its entrance cameras, comparing every face against a database of people previously recorded shoplifting. Staff get an alert on a handset when there is a match.",
+    benefits: ["Theft raises prices for everyone who does pay, so reducing it is a real benefit to honest customers.",
+               "Staff who have been assaulted by a repeat offender get warning before that person is next to them.",
+               "It is cheaper and more consistent than asking employees to memorise faces from a binder."],
+    harms: ["Accuracy is not the same for everybody. Error rates have been repeatedly shown to be higher for darker-skinned faces, for women, and for the very young and very old — this is IOC-1.D, bias in a computing innovation.",
+            "A false match means being followed, questioned or removed from a store, with no way to see the evidence and nobody to appeal to.",
+            "Everybody who walks in is scanned in order to find the few. The innocent shopper is not opted out; they are simply checked and cleared, every time."],
+    gains: "The chain, and to a smaller degree its customers through prices.",
+    pays: "Every shopper, and disproportionately the shoppers the model misreads."
+  },
+  {
+    name: "Automatic photo tagging",
+    desc: "A social app scans every uploaded photo, recognises faces, and suggests which of your friends to tag. To do it, the app builds a mathematical template of each recognised face.",
+    benefits: ["You can find every photo you appear in, including ones you did not take and would never have known about.",
+               "It is a genuine accessibility feature — the same technology describes images aloud for blind users.",
+               "Sorting a decade of photos by who is in them is something nobody is going to do by hand."],
+    harms: ["Templates get built for people in the background who never installed the app and were never asked.",
+            "Tags reveal who was with whom, where, and when — a social graph assembled from pictures.",
+            "Face templates have been licensed to third parties and exposed in breaches, and unlike a password you cannot change your face."],
+    gains: "The app and the people using it.",
+    pays: "Mostly people who are not using it at all."
+  },
+  {
+    name: "Open 911 call data",
+    desc: "A city publishes a public dataset of every emergency call: the type of call, the time, the block it came from, and how long the response took. Names are not included.",
+    benefits: ["Residents and journalists can see whether response times are worse in some neighborhoods than others, which is how under-service gets proven.",
+               "Researchers can work out where to place the next ambulance station.",
+               "It is one of the few ways the public can hold an emergency service accountable with evidence instead of anecdote."],
+    harms: ["A block and a timestamp is often enough to identify a household, especially for an unusual call type.",
+            "Overdose calls, domestic violence calls and mental health calls become findable by neighbors, landlords and employers.",
+            "The worst effect is the one you cannot see in the data: people stop calling. A harm that shows up as an absence is still a harm."],
+    gains: "The public, the press and city planners.",
+    pays: "The person who called, who was having the worst day of their life at the time."
+  }
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY = "csp-both-sides-v1";
+const MINLEN = 20;
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+
+document.getElementById("rounds").innerHTML = CASES.map((c,i) => `
+  <section class="panel">
+    <h2>${i+1} &middot; ${esc(c.name)}</h2>
+    <p>${esc(c.desc)}</p>
+    <div class="twin">
+      <div class="fld"><label for="b${i}">One genuine benefit</label>
+        <textarea id="b${i}" rows="3" placeholder="Something a reasonable person would actually say in its favour."></textarea></div>
+      <div class="fld"><label for="h${i}">One genuine harm</label>
+        <textarea id="h${i}" rows="3" placeholder="Not &quot;it is creepy&quot; — say who is hurt and how."></textarea></div>
+    </div>
+    <div class="btns"><button type="button" class="go" data-i="${i}">Show me what I missed</button>
+      <span class="note gate" id="g${i}"></span></div>
+    <div class="reveal" id="r${i}" hidden>
+      <div class="cols">
+        <div class="col good"><h3>Benefits that are real</h3><ul>${c.benefits.map(b => `<li>${esc(b)}</li>`).join("")}</ul></div>
+        <div class="col bad"><h3>Harms that are real</h3><ul>${c.harms.map(h => `<li>${esc(h)}</li>`).join("")}</ul></div>
+      </div>
+      <div class="whopays"><strong>Who gains:</strong> ${esc(c.gains)}<br><strong>Who pays:</strong> ${esc(c.pays)}</div>
+    </div>
+  </section>`).join("");
+
+const done = new Set();
+function restore(){
+  CASES.forEach((c,i) => {
+    const b = document.getElementById("b"+i), h = document.getElementById("h"+i);
+    if (saved["b"+i]) b.value = saved["b"+i];
+    if (saved["h"+i]) h.value = saved["h"+i];
+    [b,h].forEach(el => el.addEventListener("input", () => { saved[el.id] = el.value; store(); }));
+    if (saved["done"+i]) open_(i);
+  });
+  tally();
+}
+function open_(i){
+  document.getElementById("r"+i).hidden = false;
+  document.querySelector(`.go[data-i="${i}"]`).disabled = true;
+  done.add(i);
+  saved["done"+i] = 1; store();
+}
+function tally(){
+  document.getElementById("scoretext").textContent = `${done.size} of ${CASES.length} done`;
+  const sum = document.getElementById("summary");
+  sum.hidden = done.size < CASES.length;
+  if (!sum.hidden){
+    document.getElementById("sumtext").value = CASES.map((c,i) =>
+      `${i+1}. ${c.name}\n   BENEFIT: ${(document.getElementById("b"+i).value||"").trim()}\n   HARM:    ${(document.getElementById("h"+i).value||"").trim()}`).join("\n\n");
+  }
+}
+document.getElementById("rounds").addEventListener("click", e => {
+  const btn = e.target.closest(".go"); if (!btn) return;
+  const i = +btn.dataset.i;
+  const b = document.getElementById("b"+i).value.trim(), h = document.getElementById("h"+i).value.trim();
+  const g = document.getElementById("g"+i);
+  if (b.length < MINLEN || h.length < MINLEN){
+    g.textContent = "Write a real sentence in both boxes first — at least " + MINLEN + " characters each.";
+    return;
+  }
+  if (b.toLowerCase() === h.toLowerCase()){
+    g.textContent = "Those are the same sentence. The point is that they are different.";
+    return;
+  }
+  g.textContent = "";
+  open_(i); tally();
+});
+document.getElementById("reset").addEventListener("click", () => {
+  saved = {}; store();
+  CASES.forEach((c,i) => {
+    document.getElementById("b"+i).value = ""; document.getElementById("h"+i).value = "";
+    document.getElementById("r"+i).hidden = true;
+    document.querySelector(`.go[data-i="${i}"]`).disabled = false;
+    document.getElementById("g"+i).textContent = "";
+  });
+  done.clear(); tally();
+});
+document.getElementById("copy").addEventListener("click", async () => {
+  const ta = document.getElementById("sumtext");
+  try { await navigator.clipboard.writeText(ta.value); }
+  catch (e) { ta.select(); try { document.execCommand("copy"); } catch (e2) {} }
+  const c = document.getElementById("copied");
+  c.hidden = false; setTimeout(() => { c.hidden = true; }, 1800);
+});
+restore();
+</script>
+</body>
+</html>

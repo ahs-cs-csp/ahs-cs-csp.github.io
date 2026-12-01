@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the Photo Knows</title>
+<style>
+:root{
+  --bg:#eef0f3; --panel:#fff; --ink:#18212b; --ink-soft:#5b6674; --rule:#d5dae1; --accent:#2f6fde;
+  --warn:#8a5a00; --warn-bg:#fdf3e2; --bad:#a3282f; --bad-bg:#fdecec; --good:#1f6b43; --good-bg:#e8f5ee;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12171d; --panel:#1b232c; --ink:#e9edf2; --ink-soft:#9aa5b3; --rule:#2f3a47; --accent:#6ea0ff;
+  --warn:#f0c173; --warn-bg:#352a14; --bad:#ff9a9a; --bad-bg:#3a1f21; --good:#8fdcb0; --good-bg:#15301f;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;padding:40px 16px 56px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-size:1.6rem;margin:0}
+.sub{color:var(--ink-soft);margin:6px 0 0}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin:0 0 12px;font-family:var(--mono)}
+h3{font-size:1rem;margin:0 0 6px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px}
+.note{font-size:.88rem;color:var(--ink-soft)}
+a{color:var(--accent)}
+p{margin:0 0 10px}
+p:last-child{margin-bottom:0}
+button{font:inherit;font-size:.92rem;padding:8px 14px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input[type=text]{font:inherit;padding:8px 10px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink);min-width:230px}
+select{font:inherit;font-size:.92rem;padding:7px 9px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--rule)}
+th{font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.scroll{max-height:300px;overflow:auto;border:1px solid var(--rule);border-radius:7px;background:var(--bg)}
+tr.hit td{background:var(--warn-bg);font-weight:600}
+.card{background:var(--bg);border:1px solid var(--rule);border-left:4px solid var(--warn);
+  border-radius:7px;padding:13px 15px;font-family:var(--mono);font-size:.88rem}
+.big{font-size:2.1rem;font-weight:700;font-family:var(--mono);line-height:1.1}
+.cnt{display:flex;align-items:baseline;gap:10px;margin:14px 0 4px}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:4px 11px;font-size:.85rem}
+.chip.win{background:var(--bad-bg);border-color:var(--bad);color:var(--ink);font-weight:600}
+.out{margin-top:12px;border-radius:7px;padding:12px 14px;font-size:.92rem}
+.out.ok{background:var(--good-bg);border:1px solid var(--good)}
+.out.no{background:var(--bad-bg);border:1px solid var(--bad)}
+.out.info{background:var(--warn-bg);border:1px solid var(--warn)}
+.grid{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:.78rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.write{background:var(--warn-bg);border:1px solid var(--warn);border-radius:7px;padding:12px 14px;font-size:.9rem;margin-top:12px}
+.write strong{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.exam{background:var(--bg);border:1px dashed var(--rule);border-radius:7px;padding:13px 15px;font-size:.9rem}
+.exif{margin-top:14px;border:1px solid var(--rule);border-radius:7px;overflow:hidden;font-family:var(--mono);font-size:.84rem}
+.exifrow{display:flex;justify-content:space-between;gap:14px;padding:7px 13px;background:var(--bg);border-bottom:1px solid var(--rule)}
+.exifrow:last-child{border-bottom:0}
+.exifrow span:first-child{color:var(--ink-soft)}
+.score{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);
+  border:1px solid var(--rule);border-radius:8px;padding:10px 15px;font-family:var(--mono);font-size:.88rem}
+.sortitem{border-top:1px solid var(--rule);padding:14px 0 2px}
+.sortitem:first-child{border-top:0}
+.sq{margin:0 0 9px;font-size:.95rem}
+.opts3{display:flex;gap:8px;flex-wrap:wrap}
+.optsv{display:flex;flex-direction:column;gap:7px}
+.optsv button{text-align:left;width:100%}
+.opts3 button:disabled,.optsv button:disabled{cursor:default;opacity:1}
+.opts3 button.key,.optsv button.key{background:var(--good-bg);border-color:var(--good)}
+.opts3 button.miss,.optsv button.miss{background:var(--bad-bg);border-color:var(--bad)}
+.maprow{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-top:14px}
+#map{flex:1 1 330px;min-width:290px;background:var(--bg);border:1px solid var(--rule);border-radius:7px}
+#map .grid{stroke:var(--rule);stroke-width:1;opacity:.5}
+#map .dot{stroke:var(--panel);stroke-width:2}
+#map .dot.day{fill:var(--accent)}
+#map .dot.night{fill:var(--warn)}
+#map .dotlbl{font-family:var(--mono);font-size:11px;fill:#fff;text-anchor:middle;pointer-events:none}
+#map .axis{font-family:var(--mono);font-size:11px;fill:var(--ink-soft)}
+.legend{flex:0 1 190px;display:flex;flex-direction:column;gap:8px;font-size:.86rem}
+.legend i.d{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.legend i.day{background:var(--accent)}
+.legend i.night{background:var(--warn)}
+footer{font-size:.82rem;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>What the Photo Knows</h1>
+    <p class="sub">Unit 1, Lab 4 &middot; Privacy, Part 2. In pairs. Keep your pair doc open.</p>
+  </header>
+
+  <section class="panel">
+    <h2>One file, two kinds of information</h2>
+    <p>A photo file holds <strong>data</strong> &mdash; the level of red, green and blue for every pixel. That is the picture. It is nearly all of the file.</p>
+    <p>It also holds <strong>metadata</strong> &mdash; information <em>about</em> the photo rather than in it. Your phone writes this automatically. You never see it, and you never agreed to it in any meaningful sense.</p>
+    <div class="exif">
+      <div class="exifrow"><span>File</span><span>IMG_4417.JPG &middot; 3.8 MB</span></div>
+      <div class="exifrow"><span>Date taken</span><span>2026-03-14 18:42:09</span></div>
+      <div class="exifrow"><span>GPS</span><span>37.8869, &minus;122.2971 &nbsp;&plusmn;5 m</span></div>
+      <div class="exifrow"><span>Altitude</span><span>34 m</span></div>
+      <div class="exifrow"><span>Device</span><span>iPhone 15 &middot; rear camera</span></div>
+      <div class="exifrow"><span>Serial</span><span>DNPJQ2X7Q1LM</span></div>
+      <div class="exifrow"><span>Exposure</span><span>1/120 s &middot; f/1.6 &middot; ISO 320</span></div>
+      <div class="exifrow"><span>Orientation</span><span>Rotate 90&deg; CW</span></div>
+    </div>
+    <p class="note" style="margin-top:12px">The picture is 3.8 megabytes. The block above is under a kilobyte. Almost everything interesting about where you were is in the small part.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Round 1 &middot; Which half answers it?</h2>
+    <p>For each question, decide whether you would answer it by looking at <strong>the pixels</strong>, by reading <strong>the metadata</strong>, or whether <strong>neither</strong> part of the file can tell you.</p>
+    <div class="score" role="status" aria-live="polite" style="margin:14px 0 4px">
+      <span id="s1">Round 1 &mdash; not started</span>
+      <button id="r1reset" type="button">Start over</button>
+    </div>
+    <div id="sortq"></div>
+    <div class="write" id="w1" hidden><strong>Write this down</strong><br>Which one surprised you? Write the question and one sentence saying why you expected the other answer.</div>
+  </section>
+
+  <section class="panel">
+    <h2>Round 2 &middot; Trace a week</h2>
+    <p>Below are twelve photos taken by one person over one week. <strong>You cannot see any of the pictures.</strong> All you have is the date, the time and the GPS coordinates &mdash; the small part of the file.</p>
+    <div class="maprow">
+      <svg id="map" viewBox="0 0 600 420" role="img" aria-label="Scatter plot of photo locations"></svg>
+      <div class="legend">
+        <span><i class="d day"></i> taken 7am&ndash;7pm</span>
+        <span><i class="d night"></i> taken 7pm&ndash;7am</span>
+        <span class="note">Each dot is one photo, placed by its GPS coordinates. Hover or tap a dot for the day and time.</span>
+      </div>
+    </div>
+    <div class="scroll" style="margin-top:14px"><table id="phtab"><thead><tr><th>#</th><th>Day</th><th>Time</th><th>Latitude</th><th>Longitude</th></tr></thead><tbody></tbody></table></div>
+
+    <div class="score" role="status" aria-live="polite" style="margin:18px 0 4px">
+      <span id="s2">Round 2 &mdash; not started</span>
+      <button id="r2reset" type="button">Start over</button>
+    </div>
+    <div id="traceq"></div>
+    <div class="write" id="w2" hidden><strong>Write this down</strong><br>You never saw a single photograph. List three true things you now know about this person, and next to each one write which photos told you.</div>
+  </section>
+
+  <section class="panel">
+    <h2>This actually happened</h2>
+    <p>In December 2012 the software millionaire <strong>John McAfee</strong> was wanted for questioning in Belize and had gone into hiding. A journalist from <em>Vice</em> travelled with him and posted a photo captioned "We are with John McAfee right now, suckers." Nobody had edited the file. The GPS coordinates were still in it, and within hours readers had pinpointed a poolside location in Guatemala. He was arrested days later.</p>
+    <p>Here is the part students usually get wrong. <strong>Most large social platforms now strip metadata from photos you upload</strong> &mdash; so a picture you post to Instagram generally does not carry your GPS to the people who see it.</p>
+    <p>That is not the same as the data being gone. The platform <em>received</em> the original file before it stripped anything, and it keeps what it learned. Stripping protects you from other users. It does not protect you from the company. And files sent directly &mdash; email attachments, messaging apps that send "as a file", AirDrop, a USB stick, a shared cloud folder &mdash; often arrive with everything still attached.</p>
+    <p class="note">The serial number in the block at the top of this page matters for the same reason: it is the same on every photo that camera ever took, so two photos posted anonymously years apart can be shown to have come from one device.</p>
+  </section>
+
+  <section class="panel">
+    <h2>On the AP exam</h2>
+    <div class="exam">
+      <p>This is close to a question College Board publishes in the course description itself:</p>
+      <p style="margin:10px 0;padding-left:12px;border-left:3px solid var(--rule)">A digital photo file contains data representing the level of red, green, and blue for each pixel in the photo. The file also contains metadata that describe the date and geographic location where the photo was taken. For which of the following goals would analyzing the <strong>metadata</strong> be more appropriate than analyzing the data?</p>
+      <p>The keyed answer is <strong>determining the likelihood that the photo was taken at a particular public event</strong> &mdash; because an event is a place and a time, and that is exactly what metadata records. The distractors all ask about what the picture looks like: whether it shows the sky, how many people are in it, how it would look against a coloured background. Those are pixel questions.</p>
+      <p><strong>The objectives:</strong> DAT-2.B (extracting information from data), IOC-2.A.4 (devices, websites and networks can collect information about a user&rsquo;s location) and IOC-2.A.14 (programs can record where you have been, how you got there and how long you stayed).</p>
+    </div>
+  </section>
+
+  <footer><a href="re-identify.html">&larr; Part 1: Re-Identify</a> &middot; <a href="both-sides.html">Part 3: Both Sides &rarr;</a> &middot; <a href="index.html">Unit guide</a></footer>
+
+</div>
+<script>
+const DOTS = [{"i":1,"day":"Mon","time":"07:42","lat":"37.8869","lon":"-122.2971","x":447.9,"y":155.3,"night":false},{"i":2,"day":"Mon","time":"12:15","lat":"37.8912","lon":"-122.2836","x":492.1,"y":143.3,"night":false},{"i":3,"day":"Mon","time":"21:58","lat":"37.8869","lon":"-122.2971","x":447.9,"y":155.3,"night":true},{"i":4,"day":"Tue","time":"12:31","lat":"37.8912","lon":"-122.2836","x":492.1,"y":143.3,"night":false},{"i":5,"day":"Tue","time":"18:40","lat":"37.8801","lon":"-122.2688","x":540.7,"y":174.2,"night":false},{"i":6,"day":"Wed","time":"08:05","lat":"37.8869","lon":"-122.2971","x":447.9,"y":155.3,"night":false},{"i":7,"day":"Wed","time":"13:02","lat":"37.8912","lon":"-122.2836","x":492.1,"y":143.3,"night":false},{"i":8,"day":"Thu","time":"12:49","lat":"37.8912","lon":"-122.2836","x":492.1,"y":143.3,"night":false},{"i":9,"day":"Thu","time":"18:52","lat":"37.8801","lon":"-122.2688","x":540.7,"y":174.2,"night":false},{"i":10,"day":"Fri","time":"22:40","lat":"37.8869","lon":"-122.2971","x":447.9,"y":155.3,"night":true},{"i":11,"day":"Sat","time":"14:20","lat":"37.8072","lon":"-122.4156","x":59.3,"y":376.7,"night":false},{"i":12,"day":"Sun","time":"10:05","lat":"37.8869","lon":"-122.2971","x":447.9,"y":155.3,"night":false}];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- Round 1 ----------
+const SORT = [
+  {q:"Was this photo taken outdoors?", a:"pixels", why:"You look at the picture. Nothing in the metadata says indoors or outdoors."},
+  {q:"Exactly what date was this photo taken?", a:"meta", why:"The pixels might hint at a season. Only the metadata gives you the date."},
+  {q:"How many people are in the photo?", a:"pixels", why:"Counting faces is a pixel job."},
+  {q:"Was this photo taken at a particular public event?", a:"meta", why:"An event is a place at a time, and that is exactly what GPS plus a timestamp is. This is the College Board's own keyed example."},
+  {q:"Is the photo mostly blue?", a:"pixels", why:"The red, green and blue levels of every pixel are the data. This is the most literal pixel question there is."},
+  {q:"Which model of phone or camera took it?", a:"meta", why:"The device, and often its serial number, is written into the file automatically."},
+  {q:"What are the names of the people in the photo?", a:"neither", why:"The file does not know. You would need to recognise them, or match the faces against some other source — which is a different file, and that is aggregation."},
+  {q:"Was this photo taken in the same place as another photo in the album?", a:"meta", why:"Compare coordinates. You do not need to see either picture."},
+  {q:"Is the photo in focus?", a:"pixels", why:"A pixel question, even though the exposure settings in the metadata might help you guess why it is blurry."},
+  {q:"Did the photographer mean it to be funny?", a:"neither", why:"Intent is not in the file. Be suspicious of any answer that claims a file knows what somebody meant."}
+];
+const LBL = {pixels:"The pixels", meta:"The metadata", neither:"Neither"};
+let a1 = [];
+function r1(){
+  a1 = SORT.map(() => null);
+  document.getElementById("sortq").innerHTML = SORT.map((s,i) => `
+    <div class="sortitem">
+      <p class="sq">${i+1}. ${esc(s.q)}</p>
+      <div class="opts3" data-i="${i}">
+        ${["pixels","meta","neither"].map(k => `<button type="button" data-k="${k}">${LBL[k]}</button>`).join("")}
+      </div>
+      <div class="out" id="sf${i}" hidden></div>
+    </div>`).join("");
+  document.querySelectorAll(".opts3 button").forEach(b => b.addEventListener("click", pick1));
+  document.getElementById("w1").hidden = true;
+  sc1();
+}
+function pick1(e){
+  const btn = e.currentTarget, i = +btn.parentElement.dataset.i, k = btn.dataset.k;
+  if (a1[i] !== null) return;
+  const s = SORT[i]; a1[i] = (k === s.a);
+  btn.parentElement.querySelectorAll("button").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.k === s.a) b.classList.add("key");
+    else if (b === btn) b.classList.add("miss");
+  });
+  const fb = document.getElementById("sf" + i);
+  fb.hidden = false; fb.className = "out " + (k === s.a ? "ok" : "no");
+  fb.innerHTML = (k === s.a ? "<strong>Yes.</strong> " : `<strong>No — it is ${LBL[s.a].toLowerCase()}.</strong> `) + esc(s.why);
+  sc1();
+}
+function sc1(){
+  const done = a1.filter(x => x !== null).length, right = a1.filter(x => x === true).length;
+  document.getElementById("s1").textContent = done === 0 ? "Round 1 — not started" : `Round 1 — ${right} of ${done} correct`;
+  if (done === SORT.length) document.getElementById("w1").hidden = false;
+}
+document.getElementById("r1reset").addEventListener("click", r1);
+r1();
+
+// ---------- Round 2 ----------
+const svg = document.getElementById("map");
+let parts = ['<rect x="0" y="0" width="600" height="420" fill="none"/>'];
+for (let g = 0; g <= 600; g += 60) parts.push(`<line x1="${g}" y1="0" x2="${g}" y2="420" class="grid"/>`);
+for (let g = 0; g <= 420; g += 60) parts.push(`<line x1="0" y1="${g}" x2="600" y2="${g}" class="grid"/>`);
+DOTS.forEach(d => {
+  parts.push(`<circle cx="${d.x}" cy="${d.y}" r="11" class="dot ${d.night ? "night" : "day"}"><title>Photo ${d.i} — ${d.day} ${d.time}\n${d.lat}, ${d.lon}</title></circle>`);
+  parts.push(`<text x="${d.x}" y="${d.y + 4}" class="dotlbl">${d.i}</text>`);
+});
+parts.push('<text x="300" y="412" class="axis" text-anchor="middle">longitude (west → east)</text>');
+parts.push('<text x="14" y="210" class="axis" text-anchor="middle" transform="rotate(-90 14 210)">latitude (south → north)</text>');
+svg.innerHTML = parts.join("");
+document.querySelector("#phtab tbody").innerHTML = DOTS.map(d =>
+  `<tr><td>${d.i}</td><td>${d.day}</td><td>${d.time}</td><td>${d.lat}</td><td>${d.lon}</td></tr>`).join("");
+
+const TRACE = [
+  {q:"Which location is where this person most likely <strong>lives</strong>?",
+   opts:["37.8869, −122.2971","37.8912, −122.2836","37.8801, −122.2688","37.8072, −122.4156"], key:0,
+   why:"Five photos, and look at when: 07:42, 21:58, 08:05, 22:40 and Sunday morning. Early mornings, late evenings and a weekend. That is where somebody sleeps."},
+  {q:"Which location is where they most likely <strong>go to school or work</strong>?",
+   opts:["37.8869, −122.2971","37.8912, −122.2836","37.8801, −122.2688","37.8072, −122.4156"], key:1,
+   why:"Four photos, every one of them on a weekday between 12:15 and 13:02. A weekday-midday-only cluster is a workplace or a school."},
+  {q:"Which cluster is the hardest to interpret, and why?",
+   opts:["37.8801, −122.2688 — only two photos, both Tuesday and Thursday evening","37.8869, −122.2971 — too many photos to tell","37.8912, −122.2836 — the times are too similar","37.8072, −122.4156 — it is the furthest away"], key:0,
+   why:"Two photos is thin evidence. But notice what you can still say: it is a place they go on two particular weekday evenings, which is enough to call it a regular commitment — a practice, a class, a shift, a job. Two data points gave you a schedule."},
+  {q:"On which day did this person <strong>leave the area</strong>?",
+   opts:["Tuesday","Thursday","Saturday","Sunday"], key:2,
+   why:"Photo 11, Saturday 14:20, at 37.8072 −122.4156 — about twelve miles away and the only point nowhere near the others. One photo, one trip."},
+  {q:"You have not seen a single picture. What is the fairest thing to say about what you know?",
+   opts:["Almost nothing — coordinates without pictures are meaningless","Where they sleep, where they spend weekdays, a twice-weekly evening commitment, and a day they travelled","Only that they own a phone","Their name, age and address"], key:1,
+   why:"You have a home, a weekday location, a recurring schedule and a trip. You do not have a name — but go back to Part 1 and remember what happens when a home location meets one more public file. The last option is the overreach: metadata did not hand you a name, it handed you everything you would need to go and find one."}
+];
+let a2 = [];
+function r2(){
+  a2 = TRACE.map(() => null);
+  document.getElementById("traceq").innerHTML = TRACE.map((t,i) => `
+    <div class="sortitem">
+      <p class="sq">${i+1}. ${t.q}</p>
+      <div class="optsv" data-i="${i}">
+        ${t.opts.map((o,j) => `<button type="button" data-j="${j}">${esc(o)}</button>`).join("")}
+      </div>
+      <div class="out" id="tf${i}" hidden></div>
+    </div>`).join("");
+  document.querySelectorAll(".optsv button").forEach(b => b.addEventListener("click", pick2));
+  document.getElementById("w2").hidden = true;
+  sc2();
+}
+function pick2(e){
+  const btn = e.currentTarget, i = +btn.parentElement.dataset.i, j = +btn.dataset.j;
+  if (a2[i] !== null) return;
+  const t = TRACE[i]; a2[i] = (j === t.key);
+  btn.parentElement.querySelectorAll("button").forEach((b,k) => {
+    b.disabled = true;
+    if (k === t.key) b.classList.add("key");
+    else if (k === j) b.classList.add("miss");
+  });
+  const fb = document.getElementById("tf" + i);
+  fb.hidden = false; fb.className = "out " + (j === t.key ? "ok" : "no");
+  fb.innerHTML = (j === t.key ? "<strong>Yes.</strong> " : "<strong>Not that one.</strong> ") + esc(t.why);
+  sc2();
+}
+function sc2(){
+  const done = a2.filter(x => x !== null).length, right = a2.filter(x => x === true).length;
+  document.getElementById("s2").textContent = done === 0 ? "Round 2 — not started" : `Round 2 — ${right} of ${done} correct`;
+  if (done === TRACE.length) document.getElementById("w2").hidden = false;
+}
+document.getElementById("r2reset").addEventListener("click", r2);
+r2();
+</script>
+</body>
+</html>
