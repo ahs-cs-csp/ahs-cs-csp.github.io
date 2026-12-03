@@ -72,13 +72,13 @@ footer{font-size:.82rem;color:var(--ink-soft);border-top:1px solid var(--rule);p
   <header>
     <p class="sub" style="margin:0 0 4px"><a href="index.html">&larr; AHS CS Principles</a></p>
     <h1>Review: Lists, Loops and Bugs</h1>
-    <p class="sub">Three(3) problems to warm up on before the Concept&nbsp;#3 test. None of these is a test question &mdash; they are the moving parts the test is built from.</p>
+    <p class="sub">Three(3) problems to warm up on before the Concept&nbsp;#3 test.</p>
   </header>
 
   <section class="panel">
     <h2>How this works</h2>
-    <p class="ask" style="margin-top:0">Answer every part of a problem, then check it. Work it out on paper first &mdash; the whole point is the tracing, not the clicking.</p>
-    <p class="note">Already done <a href="trace-it.html">Trace It</a>? That one drills nested loops inside procedures. This one covers what it skips: what <span class="mark">INSERT</span>, <span class="mark">REMOVE</span> and <span class="mark">APPEND</span> do to a list, a loop driven by the <i>values in a list</i>, and finding a bug nobody told you was there.</p>
+    <p class="ask" style="margin-top:0">Answer every part of a problem, then check it. Work it out on paper first. The tracing is the point, not the clicking.</p>
+    <p class="note"><a href="trace-it.html">Trace It</a> covers nested loops inside procedures. This page covers the rest: what <span class="mark">INSERT</span>, <span class="mark">REMOVE</span> and <span class="mark">APPEND</span> do to a list, a loop that runs on the values in a list, and finding a mistake in code that runs fine.</p>
   </section>
 
   <div id="problems"></div>
@@ -109,7 +109,7 @@ const PROBLEMS = [
 {
   id: "r1",
   title: "Problem 1: the setlist",
-  context: "A band keeps its setlist in a list. Between soundcheck and the show the list gets edited four(4) times, in the order shown. Nothing loops here &mdash; just follow the four lines one at a time and keep track of what the list looks like after each one.",
+  context: "A band keeps its setlist in a list. Between soundcheck and the show the list gets edited four(4) times, in the order shown. Nothing loops here. Follow the four lines one at a time and keep track of what the list looks like after each one.",
   code: [
     'set ← ["Pulse", "Ember", "Drift", "Nova"]',
     'REMOVE(set, 2)',
@@ -174,7 +174,7 @@ const PROBLEMS = [
 {
   id: "r3",
   title: "Problem 3: the drone log",
-  context: "A drone records its altitude, in metres, once a minute. <span class='mark'>tooHigh</span> is supposed to return how many readings were above <span class='mark'>limit</span> metres. It runs without crashing and it returns a number &mdash; but the number is wrong. <b>tooHigh(40)</b> is called.",
+  context: "A drone records its altitude, in feet, once a minute. <span class='mark'>tooHigh</span> is supposed to return how many readings were above <span class='mark'>limit</span> feet. It runs without crashing and it returns a number. The number is wrong. <b>tooHigh(40)</b> is called.",
   code: [
     'readings ← [41, 58, 33, 62, 47]',
     '',
