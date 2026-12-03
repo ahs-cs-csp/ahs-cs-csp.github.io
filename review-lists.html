@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review: Lists, Loops and Bugs</title>
+<style>
+:root{
+  --bg:#eef0f3; --panel:#fff; --ink:#18212b; --ink-soft:#5b6674; --rule:#d5dae1; --accent:#2f6fde;
+  --good:#1d7a4c; --good-bg:#e4f3ea; --bad:#b03030; --bad-bg:#fae8e8; --mark:#fff3c4; --mark-ink:#6b5200;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12171d; --panel:#1b232c; --ink:#e9edf2; --ink-soft:#9aa5b3; --rule:#2f3a47; --accent:#6ea0ff;
+  --good:#5fd39a; --good-bg:#17322a; --bad:#ff9d9d; --bad-bg:#3a1f22; --mark:#4a3f15; --mark-ink:#ffe9a8;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;padding:28px 16px 64px}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font-size:1.6rem;margin:0}
+.sub{color:var(--ink-soft);margin:6px 0 0;font-size:.95rem}
+.sub a{color:var(--accent)}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin:0 0 10px;font-family:var(--mono)}
+h3{font-size:1.05rem;margin:0}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px 18px 20px}
+.panel.prob{border-left:4px solid var(--accent)}
+.note{background:var(--mark);color:var(--mark-ink);border-radius:8px;padding:10px 12px;font-size:.9rem;margin:0}
+.ctx{margin:10px 0 0;font-size:.95rem}
+.two{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;margin-top:14px}
+.two>div:first-child{position:sticky;top:16px;align-self:start}
+@media (max-width:780px){.two{grid-template-columns:minmax(0,1fr)}.two>div:first-child{position:static}}
+
+.code{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 0;overflow-x:auto}
+.code .ln{display:flex;gap:10px;padding:1px 12px;font-family:var(--mono);font-size:.82rem;white-space:pre;line-height:1.5}
+.code .ln .g{color:var(--ink-soft);min-width:1.6em;text-align:right;user-select:none;font-size:.76rem}
+
+.q{border-top:1px solid var(--rule);margin-top:14px;padding-top:12px}
+.q:first-of-type{border-top:0;margin-top:4px;padding-top:0}
+.qhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.qn{font-family:var(--mono);font-size:.75rem;color:#fff;background:var(--accent);border-radius:999px;padding:2px 8px}
+@media (prefers-color-scheme:dark){.qn{color:#0d1218}}
+.ask{margin:8px 0 10px;font-size:.95rem}
+input[type=text],select{font-family:var(--mono);font-size:.88rem;padding:5px 7px;
+  border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%}
+input.wide{width:min(28em,100%)}
+input.narrow{width:6em}
+select{width:min(34em,100%)}
+input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{font:inherit;font-size:.86rem;padding:6px 12px;border-radius:7px;border:1px solid var(--accent);
+  background:var(--accent);color:#fff;cursor:pointer}
+@media (prefers-color-scheme:dark){button{color:#0d1218}}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.verdict{font-size:.9rem;margin:10px 0 0;padding:9px 11px;border-radius:7px}
+.verdict.ok{background:var(--good-bg);color:var(--good)}
+.verdict.no{background:var(--bad-bg);color:var(--bad)}
+.verdict b{display:block;margin-bottom:2px}
+.mark{font-weight:700;font-family:var(--mono)}
+.mark.ok{color:var(--good)}
+.mark.no{color:var(--bad)}
+footer{font-size:.82rem;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="sub" style="margin:0 0 4px"><a href="index.html">&larr; AHS CS Principles</a></p>
+    <h1>Review: Lists, Loops and Bugs</h1>
+    <p class="sub">Three(3) problems to warm up on before the Concept&nbsp;#3 test. None of these is a test question &mdash; they are the moving parts the test is built from.</p>
+  </header>
+
+  <section class="panel">
+    <h2>How this works</h2>
+    <p class="ask" style="margin-top:0">Answer every part of a problem, then check it. Work it out on paper first &mdash; the whole point is the tracing, not the clicking.</p>
+    <p class="note">Already done <a href="trace-it.html">Trace It</a>? That one drills nested loops inside procedures. This one covers what it skips: what <span class="mark">INSERT</span>, <span class="mark">REMOVE</span> and <span class="mark">APPEND</span> do to a list, a loop driven by the <i>values in a list</i>, and finding a bug nobody told you was there.</p>
+  </section>
+
+  <div id="problems"></div>
+
+  <footer>Albany High School &middot; CS Principles</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- answer checking helpers ---------- */
+
+// "[Static, Pulse, Comet]" / "Static,Pulse,Comet" / '"Static","Pulse"' all compare equal
+function normList(s){
+  return String(s).toLowerCase()
+    .replace(/[\[\]"'“”‘’]/g, "")
+    .split(",").map(x => x.trim()).filter(x => x.length).join(",");
+}
+function normWord(s){
+  return String(s).toLowerCase().replace(/[\[\]"'“”‘’\s.]/g, "");
+}
+function normNum(s){
+  const t = String(s).trim();
+  return t === "" ? null : t.replace(/[^0-9-]/g, "");
+}
+
+const PROBLEMS = [
+{
+  id: "r1",
+  title: "Problem 1: the setlist",
+  context: "A band keeps its setlist in a list. Between soundcheck and the show the list gets edited four(4) times, in the order shown. Nothing loops here &mdash; just follow the four lines one at a time and keep track of what the list looks like after each one.",
+  code: [
+    'set ← ["Pulse", "Ember", "Drift", "Nova"]',
+    'REMOVE(set, 2)',
+    'APPEND(set, "Halo")',
+    'INSERT(set, 1, "Static")',
+    'set[3] ← "Comet"'
+  ],
+  questions: [
+    { key:"final", label:"Write the values in <span class='mark'>set</span> after all four lines run.",
+      kind:"text", cls:"wide", placeholder:"Pulse, Ember, ...",
+      check:(v)=> normList(v) === "static,pulse,comet,nova,halo",
+      answer:'["Static", "Pulse", "Comet", "Nova", "Halo"]',
+      why:"REMOVE(set, 2) takes out <b>Ember</b> and everything after it slides left, so the list is 3 long. APPEND puts <b>Halo</b> on the end (4 long). INSERT(set, 1, \"Static\") puts Static at the <i>front</i> and pushes everyone right (5 long). Then set[3] ← \"Comet\" <b>overwrites</b> whatever is sitting at index 3 by then — that is Drift." },
+    { key:"len", label:"What is <span class='mark'>LENGTH(set)</span> at the end?",
+      kind:"num", cls:"narrow", placeholder:"?",
+      check:(v)=> normNum(v) === "5",
+      answer:"5",
+      why:"Started at 4. REMOVE took one away (3), APPEND added one (4), INSERT added one (5). The last line <b>assigns</b> to an existing slot, and assignment never changes the length." },
+    { key:"idx", label:"What is the value of <span class='mark'>set[2]</span> at the end?",
+      kind:"text", cls:"narrow", placeholder:"?",
+      check:(v)=> normWord(v) === "pulse",
+      answer:'"Pulse"',
+      why:"Index 1 is the <b>first</b> element, not index 0. After Static was inserted at the front, index 1 is Static and index 2 is Pulse." }
+  ]
+},
+{
+  id: "r2",
+  title: "Problem 2: the kiln",
+  context: "A pottery studio loads mugs onto trays and fires them. <span class='mark'>trays</span> holds how many mugs are on each tray, in order. The script counts mugs as they come out of the kiln. Notice that the inner loop does not repeat a fixed number of times — <b>it repeats however many mugs are on the tray it is currently handling</b>.",
+  code: [
+    'trays ← [3, 1, 4, 2]',
+    'n ← 0',
+    'i ← 1',
+    'REPEAT UNTIL (i &gt; LENGTH(trays))',
+    '{',
+    '  REPEAT trays[i] TIMES',
+    '  {',
+    '    n ← n + 1',
+    '  }',
+    '  i ← i + 1',
+    '}',
+    'DISPLAY(n)'
+  ],
+  questions: [
+    { key:"disp", label:"What does <span class='mark'>DISPLAY(n)</span> show?",
+      kind:"num", cls:"narrow", placeholder:"?",
+      check:(v)=> normNum(v) === "10",
+      answer:"10",
+      why:"The inner loop adds 1 once per mug on the current tray, so n ends up as 3 + 1 + 4 + 2 = <b>10</b>. The inner loop count changes every pass because it is read from trays[i]." },
+    { key:"outer", label:"How many times does the <b>outer</b> loop body run?",
+      kind:"num", cls:"narrow", placeholder:"?",
+      check:(v)=> normNum(v) === "4",
+      answer:"4",
+      why:"Once per tray, and there are 4 trays — so 4, not 10. The outer loop counts <i>trays</i>; the inner loop counts <i>mugs</i>. Keeping those two straight is most of the work on a nested loop." },
+    { key:"iend", label:"What is the value of <span class='mark'>i</span> once the loop has stopped?",
+      kind:"num", cls:"narrow", placeholder:"?",
+      check:(v)=> normNum(v) === "5",
+      answer:"5",
+      why:"This one catches people. The loop does not stop <i>at</i> 4 — it stops when the condition <span class='mark'>i &gt; LENGTH(trays)</span> finally becomes true. i has to reach <b>5</b> for 5 &gt; 4 to be true. The last thing the loop body ever does is add 1 to i." }
+  ]
+},
+{
+  id: "r3",
+  title: "Problem 3: the drone log",
+  context: "A drone records its altitude, in metres, once a minute. <span class='mark'>tooHigh</span> is supposed to return how many readings were above <span class='mark'>limit</span> metres. It runs without crashing and it returns a number &mdash; but the number is wrong. <b>tooHigh(40)</b> is called.",
+  code: [
+    'readings ← [41, 58, 33, 62, 47]',
+    '',
+    'PROCEDURE tooHigh(limit)',
+    '{',
+    '  c ← 0',
+    '  i ← 1',
+    '  REPEAT UNTIL (i &gt; LENGTH(readings) - 1)',
+    '  {',
+    '    IF (readings[i] &gt; limit)',
+    '    {',
+    '      c ← c + 1',
+    '    }',
+    '    i ← i + 1',
+    '  }',
+    '  RETURN(c)',
+    '}'
+  ],
+  questions: [
+    { key:"actual", label:"What does <span class='mark'>tooHigh(40)</span> actually return?",
+      kind:"num", cls:"narrow", placeholder:"?",
+      check:(v)=> normNum(v) === "3",
+      answer:"3",
+      why:"The loop stops once i &gt; 4, so it only ever looks at readings 1 through 4: 41, 58, 33, 62. Three of those are above 40." },
+    { key:"should", label:"What <b>should</b> it return?",
+      kind:"num", cls:"narrow", placeholder:"?",
+      check:(v)=> normNum(v) === "4",
+      answer:"4",
+      why:"All five readings should be checked. 41, 58, 62 and 47 are above 40 — that is <b>4</b>. The last reading, 47, is the one the bug silently skips." },
+    { key:"fix", label:"Which line is wrong, and what should it be?",
+      kind:"select", cls:"",
+      options:[
+        "",
+        "c ← 0 should be c ← 1",
+        "IF (readings[i] > limit) should be IF (readings[i] > 40)",
+        "REPEAT UNTIL (i > LENGTH(readings) - 1) should be REPEAT UNTIL (i > LENGTH(readings))",
+        "i ← i + 1 should be i ← i + 2"
+      ],
+      check:(v)=> v.indexOf("LENGTH(readings))") !== -1,
+      answer:"REPEAT UNTIL (i > LENGTH(readings) - 1) should be REPEAT UNTIL (i > LENGTH(readings))",
+      why:"The <b>&minus; 1</b> in the loop condition makes the loop quit one element early, so the last reading is never checked. Worth noticing: the tempting wrong answer swaps <span class='mark'>limit</span> for a hardcoded 40 — that would be a real bug in a different program, but here it would just make the procedure ignore its own parameter. <b>When you hunt a semantic bug, check all three:</b> the loop bounds, the variable being used, and any number that should have been a parameter." }
+  ]
+}
+];
+
+/* ---------- rendering ---------- */
+
+const host = document.getElementById("problems");
+
+PROBLEMS.forEach((p, pi) => {
+  const sec = document.createElement("section");
+  sec.className = "panel prob";
+
+  const codeHtml = p.code.map((line, i) =>
+    `<div class="ln"><span class="g">${line === "" ? "" : (i + 1)}</span><span>${line}</span></div>`
+  ).join("");
+
+  const qHtml = p.questions.map((q, qi) => {
+    const letter = "abcdefghij"[qi];
+    let field;
+    if (q.kind === "select") {
+      field = `<select id="${p.id}_${q.key}">` +
+        q.options.map(o => `<option value="${o.replace(/"/g, "&quot;")}">${o === "" ? "— choose —" : o}</option>`).join("") +
+        `</select>`;
+    } else {
+      field = `<input type="text" inputmode="${q.kind === "num" ? "numeric" : "text"}" class="${q.cls}" id="${p.id}_${q.key}" placeholder="${q.placeholder || ""}" autocomplete="off">`;
+    }
+    return `<div class="q">
+      <div class="qhead"><span class="qn">${letter}</span><span class="ask" style="margin:0">${q.label}</span></div>
+      <div style="margin-top:8px">${field} <span class="mark" id="${p.id}_${q.key}_m"></span></div>
+      <div class="verdict" id="${p.id}_${q.key}_v" hidden></div>
+    </div>`;
+  }).join("");
+
+  sec.innerHTML = `
+    <h3>${p.title}</h3>
+    <p class="ctx">${p.context}</p>
+    <div class="two">
+      <div><div class="code">${codeHtml}</div></div>
+      <div>
+        ${qHtml}
+        <div class="actions">
+          <button type="button" data-check="${pi}">Check this problem</button>
+          <button type="button" class="ghost" data-reveal="${pi}" hidden>Show me</button>
+        </div>
+      </div>
+    </div>`;
+  host.appendChild(sec);
+});
+
+const tries = PROBLEMS.map(() => 0);
+
+function paint(p, q, state, revealed){
+  const m = document.getElementById(`${p.id}_${q.key}_m`);
+  const v = document.getElementById(`${p.id}_${q.key}_v`);
+  if (state === "blank"){ m.textContent = ""; m.className = "mark"; v.hidden = true; return; }
+  const ok = state === "ok";
+  m.textContent = ok ? "✓" : "✗";
+  m.className = "mark " + (ok ? "ok" : "no");
+  if (ok || revealed){
+    v.hidden = false;
+    v.className = "verdict " + (ok ? "ok" : "no");
+    v.innerHTML = `<b>${ok ? "Right." : "Answer: " + q.answer}</b>${q.why}`;
+  } else {
+    v.hidden = false;
+    v.className = "verdict no";
+    v.innerHTML = `<b>Not yet.</b>Work that one through again on paper.`;
+  }
+}
+
+host.addEventListener("click", (e) => {
+  const ci = e.target.getAttribute("data-check");
+  const ri = e.target.getAttribute("data-reveal");
+
+  if (ci !== null){
+    const p = PROBLEMS[+ci];
+    let allOk = true;
+    p.questions.forEach(q => {
+      const raw = document.getElementById(`${p.id}_${q.key}`).value;
+      if (String(raw).trim() === ""){ paint(p, q, "blank"); allOk = false; return; }
+      const ok = q.check(raw);
+      if (!ok) allOk = false;
+      paint(p, q, ok ? "ok" : "no", false);
+    });
+    if (!allOk){
+      tries[+ci] += 1;
+      if (tries[+ci] >= 2){
+        const btn = host.querySelector(`[data-reveal="${ci}"]`);
+        if (btn) btn.hidden = false;
+      }
+    }
+    return;
+  }
+
+  if (ri !== null){
+    const p = PROBLEMS[+ri];
+    p.questions.forEach(q => {
+      const el = document.getElementById(`${p.id}_${q.key}`);
+      const raw = el.value;
+      const ok = String(raw).trim() !== "" && q.check(raw);
+      paint(p, q, ok ? "ok" : "no", true);
+    });
+    e.target.hidden = true;
+  }
+});
+</script>
+</body>
+</html>
