@@ -122,23 +122,23 @@ const PROBLEMS = [
       kind:"text", cls:"wide", placeholder:"Pulse, Ember, ...",
       check:(v)=> normList(v) === "static,pulse,comet,nova,halo",
       answer:'["Static", "Pulse", "Comet", "Nova", "Halo"]',
-      why:"REMOVE(set, 2) takes out <b>Ember</b> and everything after it slides left, so the list is 3 long. APPEND puts <b>Halo</b> on the end (4 long). INSERT(set, 1, \"Static\") puts Static at the <i>front</i> and pushes everyone right (5 long). Then set[3] ← \"Comet\" <b>overwrites</b> whatever is sitting at index 3 by then — that is Drift." },
+      why:"Line by line. REMOVE(set, 2) takes out <b>Ember</b> and everything after it slides left, so now three(3). APPEND puts <b>Halo</b> on the end, four(4). INSERT(set, 1, \"Static\") drops Static at the front and pushes everyone right, five(5). The last line writes into index 3 of the list <b>as it is by then</b>. That is Drift, not what started there." },
     { key:"len", label:"What is <span class='mark'>LENGTH(set)</span> at the end?",
       kind:"num", cls:"narrow", placeholder:"?",
       check:(v)=> normNum(v) === "5",
       answer:"5",
-      why:"Started at 4. REMOVE took one away (3), APPEND added one (4), INSERT added one (5). The last line <b>assigns</b> to an existing slot, and assignment never changes the length." },
+      why:"Started at four(4). REMOVE took one away, APPEND added one, INSERT added one. That is five(5). The last line assigns into a slot that already exists, and assignment never changes the length." },
     { key:"idx", label:"What is the value of <span class='mark'>set[2]</span> at the end?",
       kind:"text", cls:"narrow", placeholder:"?",
       check:(v)=> normWord(v) === "pulse",
       answer:'"Pulse"',
-      why:"Index 1 is the <b>first</b> element, not index 0. After Static was inserted at the front, index 1 is Static and index 2 is Pulse." }
+      why:"The first element is at index 1, not 0. Static went in at the front, so index 1 is Static and index 2 is Pulse." }
   ]
 },
 {
   id: "r2",
   title: "Problem 2: the kiln",
-  context: "A pottery studio loads mugs onto trays and fires them. <span class='mark'>trays</span> holds how many mugs are on each tray, in order. The script counts mugs as they come out of the kiln. Notice that the inner loop does not repeat a fixed number of times — <b>it repeats however many mugs are on the tray it is currently handling</b>.",
+  context: "A pottery studio loads mugs onto trays and fires them. <span class='mark'>trays</span> holds how many mugs are on each tray, in order. The script counts mugs as they come out of the kiln. Note: the inner loop does not repeat a fixed number of times. <b>It repeats however many mugs are on the tray it is working on.</b>",
   code: [
     'trays ← [3, 1, 4, 2]',
     'n ← 0',
@@ -158,17 +158,17 @@ const PROBLEMS = [
       kind:"num", cls:"narrow", placeholder:"?",
       check:(v)=> normNum(v) === "10",
       answer:"10",
-      why:"The inner loop adds 1 once per mug on the current tray, so n ends up as 3 + 1 + 4 + 2 = <b>10</b>. The inner loop count changes every pass because it is read from trays[i]." },
+      why:"The inner loop adds one(1) per mug on the tray it is working on. 3 + 1 + 4 + 2 = <b>10</b>. The inner loop runs a different number of times every pass, because it reads trays[i]." },
     { key:"outer", label:"How many times does the <b>outer</b> loop body run?",
       kind:"num", cls:"narrow", placeholder:"?",
       check:(v)=> normNum(v) === "4",
       answer:"4",
-      why:"Once per tray, and there are 4 trays — so 4, not 10. The outer loop counts <i>trays</i>; the inner loop counts <i>mugs</i>. Keeping those two straight is most of the work on a nested loop." },
+      why:"Once per tray. There are four(4) trays, so four(4), not ten(10). The outer loop counts trays. The inner loop counts mugs. Keep those two straight and a nested loop stops being hard." },
     { key:"iend", label:"What is the value of <span class='mark'>i</span> once the loop has stopped?",
       kind:"num", cls:"narrow", placeholder:"?",
       check:(v)=> normNum(v) === "5",
       answer:"5",
-      why:"This one catches people. The loop does not stop <i>at</i> 4 — it stops when the condition <span class='mark'>i &gt; LENGTH(trays)</span> finally becomes true. i has to reach <b>5</b> for 5 &gt; 4 to be true. The last thing the loop body ever does is add 1 to i." }
+      why:"The loop does not stop at four(4). It stops when <span class='mark'>i &gt; LENGTH(trays)</span> is finally true, and i has to get to five(5) before 5 &gt; 4 is true. The last thing the body does every pass is add one(1) to i. Miss this and your whole trace is off by one." }
   ]
 },
 {
@@ -198,12 +198,12 @@ const PROBLEMS = [
       kind:"num", cls:"narrow", placeholder:"?",
       check:(v)=> normNum(v) === "3",
       answer:"3",
-      why:"The loop stops once i &gt; 4, so it only ever looks at readings 1 through 4: 41, 58, 33, 62. Three of those are above 40." },
+      why:"The loop quits once i &gt; 4, so it only ever looks at readings 1 through 4. That is 41, 58, 33 and 62. Three(3) of those are above 40." },
     { key:"should", label:"What <b>should</b> it return?",
       kind:"num", cls:"narrow", placeholder:"?",
       check:(v)=> normNum(v) === "4",
       answer:"4",
-      why:"All five readings should be checked. 41, 58, 62 and 47 are above 40 — that is <b>4</b>. The last reading, 47, is the one the bug silently skips." },
+      why:"All five(5) readings should get checked. 41, 58, 62 and 47 are above 40, so four(4). The one the bug skips is the last reading, 47." },
     { key:"fix", label:"Which line is wrong, and what should it be?",
       kind:"select", cls:"",
       options:[
@@ -215,7 +215,7 @@ const PROBLEMS = [
       ],
       check:(v)=> v.indexOf("LENGTH(readings))") !== -1,
       answer:"REPEAT UNTIL (i > LENGTH(readings) - 1) should be REPEAT UNTIL (i > LENGTH(readings))",
-      why:"The <b>&minus; 1</b> in the loop condition makes the loop quit one element early, so the last reading is never checked. Worth noticing: the tempting wrong answer swaps <span class='mark'>limit</span> for a hardcoded 40 — that would be a real bug in a different program, but here it would just make the procedure ignore its own parameter. <b>When you hunt a semantic bug, check all three:</b> the loop bounds, the variable being used, and any number that should have been a parameter." }
+      why:"The <b>&minus; 1</b> quits the loop one element early, so the last reading never gets checked. Now look at the answer you did not pick: swapping <span class='mark'>limit</span> for a hardcoded 40. That is a real bug in other programs, but here it would only make the procedure ignore its own parameter. Note: everything runs fine in all three of these. When you go hunting, check three(3) things. The loop bounds. The variable being used. Any number that should have been a parameter." }
   ]
 }
 ];
@@ -237,7 +237,7 @@ PROBLEMS.forEach((p, pi) => {
     let field;
     if (q.kind === "select") {
       field = `<select id="${p.id}_${q.key}">` +
-        q.options.map(o => `<option value="${o.replace(/"/g, "&quot;")}">${o === "" ? "— choose —" : o}</option>`).join("") +
+        q.options.map(o => `<option value="${o.replace(/"/g, "&quot;")}">${o === "" ? " choose " : o}</option>`).join("") +
         `</select>`;
     } else {
       field = `<input type="text" inputmode="${q.kind === "num" ? "numeric" : "text"}" class="${q.cls}" id="${p.id}_${q.key}" placeholder="${q.placeholder || ""}" autocomplete="off">`;
@@ -281,7 +281,7 @@ function paint(p, q, state, revealed){
   } else {
     v.hidden = false;
     v.className = "verdict no";
-    v.innerHTML = `<b>Not yet.</b>Work that one through again on paper.`;
+    v.innerHTML = `<b>Not yet.</b>Work it again on paper.`;
   }
 }
 
